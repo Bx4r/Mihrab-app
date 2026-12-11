@@ -1,0 +1,24 @@
+{
+  "source": "Tanzil Project",
+  "version": "1.1",
+  "retrieved": "2026-11-10",
+  "display": "Uthmani Hafs, verbatim source XML",
+  "search": "Simple Clean, separate original source XML; normalized only in memory for matching",
+  "source_url": "https://tanzil.net/download/",
+  "font_source": "https://tanzil.net/fonts/hafs/hafs.woff2",
+  "font_credit": "KFGQPC Hafs Uthmanic Script; font supplied by Tanzil",
+  "files": {
+    "uthmani.xml": {
+      "sha256": "c5052534d63d3856ce25413ff464d0b609f90169a202a1615aa8707efec81244",
+      "bytes": 1541984
+    },
+    "search.xml": {
+      "sha256": "140787b7c399b11d54bfa72c237075916084232efa8a4cddf704cc8a2a74b1fe",
+      "bytes": 926476
+    },
+    "hafs.woff2": {
+      "sha256": "cdf573984fc6b17d0be4a16061efad0666c8839bc157111f01633326276d4f92",
+      "bytes": 62996
+    }
+  }
+}

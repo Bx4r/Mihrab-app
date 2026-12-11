@@ -1,0 +1,4 @@
+quran/*.xml -text
+quran/*.woff2 binary
+
+quran/pages-v1/*.bin binary

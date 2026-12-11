@@ -1,0 +1,19 @@
+Mushaf Database — Ligature-Based SVG, version 1.01
+Source: https://github.com/mushafdatabase/MushafDatabase-Ligature-Based-SVG
+Pinned commit: ae5786ab08597f8123575dec4e774f1eca195e0f
+Downloaded: 2026-11-10
+
+Original vector pages are stored losslessly (gzip). The decompressed bytes are unchanged.
+Artwork: Madinah Mushaf, King Fahd Glorious Quran Printing Complex, 1441H edition, Hafs narration.
+Structured SVG: Mushaf Database / Alif Lam Mim. https://mushafdatabase.com/
+Resource also catalogued at https://qul.tarteel.ai/resources/mushaf-layout/569
+
+Legal Use and Open Permission (Sadaqa-e-Jaria)
+
+This dataset is released as Sadaqa-e-Jaria for the benefit of Muslims worldwide.
+
+Permission is hereby granted to any person, without prior written approval, to use, copy, modify, publish, distribute, and create derivative works from this dataset, in whole or in part, for any lawful purpose, including personal, educational, research, nonprofit, and commercial use.
+
+Users must not knowingly alter the Quranic content in any way that misrepresents or compromises the integrity of the Holy Quran.
+
+This dataset is provided “as is”, without warranty of any kind, and the publisher shall not be liable for any claim, damage, or loss arising from its use.

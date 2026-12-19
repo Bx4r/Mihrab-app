@@ -1,28 +1,205 @@
-/* Center original vector artwork in the viewport; controls overlay it without changing its size. */
+/* The artwork is centered independently of the reading tools. */
 .q-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-body.mushaf-active{overflow:hidden!important;height:100dvh;padding:0!important}body.mushaf-active .app-header{display:none}body.mushaf-clean .tc{visibility:hidden;pointer-events:none}
-#quranContent{max-width:none;padding:0}body.mushaf-active #pg-quran.active{position:fixed;inset:0;height:100dvh;min-height:0;z-index:400;background:var(--bg)}
-.mushaf-reader{position:relative;width:100%;height:100dvh;min-height:0;margin:0;color:var(--text);background:var(--bg);direction:rtl;overflow:hidden}
+body.mushaf-active{overflow:hidden!important;height:100dvh;padding:0!important}
+body.mushaf-active .app-header,body.mushaf-active .tc{display:none}
+#quranContent{max-width:none;padding:0}
+body.mushaf-active #pg-quran.active{position:fixed;inset:0;height:100dvh;min-height:0;z-index:400;background:var(--bg)}
+/* All sheets share one permanent, centered canvas. Insets are symmetrical even
+   when the device has a camera cut-out at one end and a home bar at the other. */
+.mushaf-reader{
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-side:max(10px,env(safe-area-inset-right,0px),env(safe-area-inset-left,0px));
+  --top-size:54px;--dock-size:60px;--gutter:8px;
+  --rail:max(var(--safe-top) + var(--top-size),var(--safe-bottom) + var(--dock-size));
+  --edge:calc(var(--rail) + var(--gutter) + 2px);
+  --dock-base:calc(var(--safe-bottom) + var(--gutter));
+  --reader-width:min(680px,100% - var(--safe-side) * 2);
+  position:relative;width:100%;height:100dvh;min-height:0;margin:0;isolation:isolate;
+  color:var(--text);background:var(--bg);direction:rtl;overflow:hidden;overscroll-behavior:none;
+}
 .mushaf-reader [hidden]{display:none!important}
-.mushaf-stage{position:absolute;inset:0;display:flex;align-items:safe center;justify-content:safe center;overflow:auto;overscroll-behavior:contain;padding:max(8px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));touch-action:pan-y pinch-zoom;direction:ltr;outline-offset:-3px;box-sizing:border-box}
-.mushaf-paper{position:relative;flex-shrink:0;background:transparent;overflow:visible}
-.mushaf-stage.mushaf-sliding{overflow:hidden;pointer-events:none}
-.mushaf-svg{display:block;width:100%;height:100%;max-width:none;fill:var(--text)}.mushaf-svg .mushaf-selected{fill:var(--goldl)}
-.mushaf-zoomed .mushaf-stage{align-items:safe center;justify-content:safe center;touch-action:pan-x pan-y pinch-zoom}
-.mushaf-toolbar,.mushaf-navigation,.mushaf-app-nav{position:absolute;z-index:3;background:var(--bg);transition:opacity .16s ease,visibility .16s ease}
-.mushaf-toolbar{inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--border)}
-.mushaf-title{flex:1;min-width:0}.mushaf-title h1{font:500 20px/1.5 var(--ui);margin:0}.mushaf-title p{font:11px/1.8 var(--ui);color:var(--text2);margin:0}.mushaf-tools{display:flex;gap:4px}.mushaf-tools .q-icon-button{width:44px;height:44px;border-color:transparent}
-.mushaf-selection-note{position:absolute;top:calc(78px + env(safe-area-inset-top));left:0;right:0;z-index:2;text-align:center;background:var(--bg);color:var(--goldl);font:12px/1.9 var(--ui);margin:0;padding:6px 12px;pointer-events:none}
-.mushaf-navigation{left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:24px;padding:8px 12px;border-top:1px solid var(--border)}
-.mushaf-page-form{display:flex;align-items:center;gap:8px;color:var(--text2);font:12px var(--ui)}.mushaf-page-form input{width:58px;height:40px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--goldl);text-align:center;font:16px var(--ui);padding:0 4px}.mushaf-page-form input:focus-visible{outline:2px solid var(--goldl);outline-offset:2px}
-.mushaf-app-nav{inset:auto 0 0;display:flex;align-items:stretch;gap:4px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--border);min-height:72px;box-sizing:border-box}
-.mushaf-app-tab{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border:0;border-radius:8px;background:transparent;color:var(--text2);font:11px/1.5 var(--ui);cursor:pointer;padding:5px 4px}.mushaf-app-tab .ni-icon svg{width:21px;height:21px}.mushaf-app-tab[aria-current=page]{color:var(--text);background:var(--card2)}
-.mushaf-controls-hidden .mushaf-toolbar,.mushaf-controls-hidden .mushaf-navigation,.mushaf-controls-hidden .mushaf-app-nav,.mushaf-controls-hidden .mushaf-selection-note{opacity:0;visibility:hidden;pointer-events:none}
-.mushaf-status{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(145px + env(safe-area-inset-bottom));font:12px/1.8 var(--ui);text-align:center;color:var(--text2);background:var(--bg);margin:0}.mushaf-status:not(:empty){padding:8px 12px}.mushaf-status:empty{display:none}
-.mushaf-excerpt-progress{font:12px/1.8 var(--ui);color:var(--text2);min-width:116px;text-align:center}
-.mushaf-modal{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--text);overflow:hidden}.mushaf-modal::backdrop{background:var(--bg)}
-.q-library-dialog{position:fixed;inset:0;width:min(760px,100%);height:100%;height:100dvh;max-width:100%;max-height:100%;margin:0 auto;border:0;background:var(--bg);color:var(--text);padding:calc(12px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
-.q-library-dialog::backdrop{background:#000a}.q-library-back{position:sticky;top:0;z-index:5;background:var(--bg)!important;min-height:44px}.q-library-dialog .q-search{top:44px}.q-library-dialog .q-surah-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.q-library-dialog .q-heading{margin-top:16px}.q-offline{margin-top:24px;padding:20px 0;border-top:1px solid var(--border)}.q-offline h2{font:500 17px var(--ui)}.q-offline p{font:12px/2 var(--ui);color:var(--text2);margin:12px 0}.q-offline .btn{white-space:normal}
+.mushaf-stage{
+  position:absolute;inset:0;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
+  overflow:hidden;overflow:clip;overflow-anchor:none;overscroll-behavior:none;box-sizing:border-box;
+  padding:var(--edge) max(6px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  touch-action:pinch-zoom;direction:ltr;outline:none;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+html[data-motion-input=keyboard] .mushaf-stage:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.mushaf-stage>.q-error{direction:rtl;align-self:end;grid-area:1/1;margin-bottom:14vh}
+.mushaf-stage>.btn{grid-area:1/1;align-self:center;margin-top:80px}
+.mushaf-paper{grid-area:1/1;position:relative;flex:none;background:transparent;overflow:visible;pointer-events:none}
+/* Keep a visible gutter between moving columns, outside the original artwork. */
+.mushaf-sliding .mushaf-paper:not(.mushaf-preview)::before,.mushaf-sliding .mushaf-paper:not(.mushaf-preview)::after{
+ content:'';position:absolute;top:2%;bottom:2%;width:1px;background:var(--goldd);opacity:.45
+}
+.mushaf-sliding .mushaf-paper:not(.mushaf-preview)::before{left:calc(50% - 50vw)}
+.mushaf-sliding .mushaf-paper:not(.mushaf-preview)::after{right:calc(50% - 50vw)}
+.mushaf-svg{display:block;width:100%;height:100%;max-width:none;fill:var(--text)}
+.mushaf-svg [id^=md-aya-mark-],.mushaf-svg [data-type=surah-name]{fill:var(--goldl)}
+.mushaf-svg .mushaf-selected,.mushaf-svg .mushaf-selected *{fill:var(--goldl)}
+.mushaf-zoomed .mushaf-stage{inset-block:var(--edge);padding-block:0;overflow:auto;display:flex;flex-direction:column;align-items:safe center;justify-content:safe center;touch-action:pan-x pan-y pinch-zoom}
+.mushaf-toolbar,.mushaf-app-nav{
+  position:absolute;z-index:3;inset-inline:0;margin-inline:auto;width:var(--reader-width);box-sizing:border-box;
+}
+.mushaf-toolbar{
+  top:calc(var(--safe-top) + var(--gutter));height:var(--top-size);
+  display:flex;align-items:stretch;justify-content:space-between;gap:10px;
+}
+.mushaf-navigation,.mushaf-tools,#qReaderBack{
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);background:var(--card);border-radius:20px;
+}
+.mushaf-navigation{flex:1;min-width:0;padding:0 4px}
+.mushaf-title{flex:1;min-width:0;text-align:center}
+.mushaf-title h1,.mushaf-title p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+.mushaf-title h1{font:600 16px/1.45 var(--ui);color:var(--goldl)}
+.mushaf-title p,.mushaf-excerpt-progress{font:12px/1.6 var(--ui);color:var(--text2)}
+.mushaf-excerpt-progress::before{content:" · "}
+.mushaf-excerpt .mushaf-title p:not(:last-child){display:inline}
+.mushaf-excerpt .mushaf-title p{white-space:normal}
+.mushaf-tools{padding:0 4px;gap:4px}
+.mushaf-reader .q-icon-button{width:44px;height:44px;border:none;flex:none;border-radius:15px;color:var(--text);background:transparent}
+.mushaf-navigation .q-icon-button{color:var(--goldl)}
+.mushaf-navigation .q-icon-button svg{width:19px;height:19px}
+.mushaf-reader .q-icon-button[aria-pressed=true],.mushaf-reader .mushaf-search-action{color:var(--goldl);background:var(--active-surface,var(--card2))}
+.mushaf-tools .q-icon-button svg{width:21px;height:21px}
+.mushaf-reader .q-icon-button:disabled{opacity:.32}
+#qReaderBack{align-self:center;border-radius:16px;height:var(--top-size);width:var(--top-size)}
+/* The page locator remains fixed while the navigation opens out on either side. */
+.mushaf-app-nav{
+  bottom:0;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;
+  height:calc(var(--dock-size) + var(--dock-base));padding:0 5px var(--dock-base);isolation:isolate;
+}
+.mushaf-app-nav::before{
+  content:'';position:absolute;inset:0 0 var(--dock-base);background:var(--card);
+  border-radius:22px;border:1px solid var(--border);z-index:-1;pointer-events:none
+}
+.mushaf-app-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;
+  height:calc(var(--dock-size) - 8px);border:none;border-radius:16px;background:transparent;
+  color:var(--text2);font:12px/1.5 var(--ui);cursor:pointer;padding:0 1px;white-space:nowrap
+}
+.mushaf-app-tab:nth-child(3){grid-column:4}
+.mushaf-app-tab .ni-icon svg{width:21px;height:21px}
+.mushaf-app-tab[aria-current=page]{color:var(--goldl);background:var(--active-surface,var(--card2))}
+.mushaf-page-badge{
+  --seal:48px;position:absolute;z-index:4;inset-inline:0;margin-inline:auto;
+  bottom:calc(var(--dock-base) + (var(--dock-size) - var(--seal)) / 2);
+  width:var(--seal);height:var(--seal);display:grid;place-items:center;pointer-events:none;
+}
+.mushaf-reader:not([data-page]) .mushaf-page-badge{display:none}
+.mushaf-folio{
+  grid-area:1/1;position:relative;display:grid;place-items:center;width:100%;height:100%;direction:ltr;
+  color:var(--goldl);font:600 16px/1 var(--ui);font-variant-numeric:tabular-nums;isolation:isolate;
+}
+.mushaf-folio::before,.mushaf-folio::after{
+  content:'';position:absolute;inset:9%;border:1px solid var(--goldd);border-radius:24%;
+  background:transparent;pointer-events:none;z-index:-1
+}
+.mushaf-folio::after{transform:rotate(45deg);opacity:.65}
+.mushaf-page-badge::before,.mushaf-page-badge::after{content:'';height:1px;width:32px;position:absolute;background:var(--goldd);opacity:0}
+.mushaf-page-badge::before{right:calc(100% + 10px);transform-origin:right}
+.mushaf-page-badge::after{left:calc(100% + 10px);transform-origin:left}
+.mushaf-controls-hidden .mushaf-page-badge::before,.mushaf-controls-hidden .mushaf-page-badge::after{opacity:.7}
+.mushaf-page-form{position:absolute;inset:0;pointer-events:auto}
+.mushaf-page-form input{
+  display:block;width:100%;height:100%;border:0;border-radius:14px;padding:0;margin:0;cursor:pointer;
+  background:transparent;color:transparent;caret-color:transparent;text-align:center;
+  font:600 16px/1 var(--ui);direction:ltr;outline:none;appearance:none;
+}
+.mushaf-page-form input:focus{cursor:text;color:var(--goldl);caret-color:var(--goldl);background:var(--bg);outline:2px solid var(--gold);outline-offset:0}
+.mushaf-controls-hidden :is(.mushaf-toolbar,.mushaf-app-nav){opacity:0;visibility:hidden;pointer-events:none}
+.mushaf-status{position:absolute;z-index:4;left:12px;right:12px;bottom:var(--edge);font:13px/1.8 var(--ui);text-align:center;color:var(--text2);background:var(--bg);margin:0;padding:8px 12px;pointer-events:none}
+.mushaf-status:empty{display:none}
+.mushaf-modal,.q-library-dialog{position:fixed;inset:0;width:100%;max-width:100%;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:contain;box-sizing:border-box}
+.mushaf-modal::backdrop,.q-library-dialog::backdrop{background:var(--bg);opacity:.8}
+.q-library-dialog{--inset:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));width:min(760px,100%);overflow-y:auto;padding:env(safe-area-inset-top) var(--inset) calc(28px + env(safe-area-inset-bottom))}
+.q-library-top{background:var(--bg);position:sticky;top:0;z-index:4;padding:12px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.q-library-dialog .q-library-back{min-height:44px;gap:8px;padding:4px 0;background:transparent;border:0;color:var(--goldl)}
+.q-library-back svg{width:21px;height:21px}
+.q-library-top .q-icon-button{background:var(--card);border-color:var(--border)}
+.q-library-dialog .q-heading{margin:16px 0 8px}
+.q-library-dialog .q-heading h1{font:500 24px/1.65 var(--ui)}
+.q-library-dialog .q-heading p{margin:0}
+.q-library-dialog .q-search{top:68px;gap:6px}
+.q-library-dialog .q-surah-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.q-library-dialog .q-surah{gap:12px;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 0;min-height:78px}
+.q-library-dialog .q-surah-number{width:36px;min-width:36px;display:grid;position:relative;place-items:center;color:var(--goldl);font:600 12px/1.5 var(--ui)}
+.q-surah-number::before,.q-surah-number::after{content:"";position:absolute;width:26px;height:26px;border:1px solid var(--goldd);border-radius:4px;opacity:.65}
+.q-surah-number::after{transform:rotate(45deg)}
+.q-library-dialog .q-surah strong{color:var(--text);font-size:27px;line-height:1.45;overflow-wrap:anywhere}
+.q-library-dialog .q-surah small{font-size:11px;margin:0;color:var(--text2)}
+.q-library-dialog .q-result-count{margin:4px 0 0;min-height:26px;color:var(--goldl)}
+.q-library-dialog .q-verse-result{margin-top:12px}
+.q-library-dialog .q-result-ref{display:block}
+.q-offline{margin-top:24px;padding:20px 0;border-top:1px solid var(--border)}
+.q-offline h2{font:500 17px var(--ui)}.q-offline p{font:12px/2 var(--ui);color:var(--text2);margin:12px 0}.q-offline .btn{white-space:normal}
 
-@media(max-width:400px){.mushaf-title h1{font-size:17px}.mushaf-title p{font-size:10px}.mushaf-tools{gap:0}.mushaf-tools .q-icon-button{width:40px}.mushaf-toolbar{gap:6px}.q-library-dialog{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){.mushaf-toolbar,.mushaf-navigation,.mushaf-app-nav{transition:none}}
+@media(max-width:480px){
+ .mushaf-toolbar{gap:8px}.mushaf-tools{gap:0}
+ .mushaf-title h1{font-size:15px}.mushaf-title p,.mushaf-excerpt-progress{font-size:11px}
+ .mushaf-navigation{padding:0}
+ .mushaf-app-tab{font-size:11px}
+}
+@media(max-width:374px){
+ .mushaf-reader{--safe-side:max(5px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+ .mushaf-prefix{display:none}.mushaf-toolbar{gap:5px}.mushaf-tools{padding:0 2px}
+ .mushaf-title h1{font-size:14px}.mushaf-title p,.mushaf-excerpt-progress{font-size:10px}
+ .mushaf-app-nav{grid-template-columns:1fr 1fr 56px 1fr 1fr;padding-inline:2px}
+ .mushaf-app-tab{font-size:10.5px}
+ .mushaf-excerpt .mushaf-excerpt-progress:not([hidden]){display:block}
+ .mushaf-excerpt-progress::before{content:none}
+ .mushaf-excerpt .mushaf-title:has(.mushaf-excerpt-progress:not([hidden])) p{display:none}
+}
+@media(max-width:400px){
+ .q-library-dialog .q-surah-grid{gap:0 12px}.q-library-dialog .q-surah{gap:8px}
+}
+@media(max-width:360px){.q-library-dialog .q-surah strong{font-size:24px}}
+@media(max-height:495px){
+ .mushaf-reader{--dock-size:46px;--top-size:46px;--gutter:3px}
+ .mushaf-page-badge{--seal:40px}
+ .mushaf-app-tab{height:44px;gap:0;font-size:11px}
+ .mushaf-title h1{font-size:14px}.mushaf-title p{font-size:10px}
+ .mushaf-folio{font-size:14px}
+}
+@media(hover:hover) and (pointer:fine){
+ .mushaf-reader button:not(:disabled):hover,.q-library-dialog .q-surah:hover{background:var(--card2);color:var(--goldl)}
+ .mushaf-page-badge:has(input:hover) .mushaf-folio{color:var(--text)}
+ .mushaf-stage:not(.mushaf-sliding){cursor:grab}.mushaf-stage.mushaf-sliding{cursor:grabbing}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion-input=keyboard]) :is(.mushaf-toolbar,.mushaf-app-nav){
+   transition:opacity 160ms var(--ease-out),transform var(--motion-state) var(--ease-drawer),visibility 0s;
+ }
+ html:not([data-motion-input=keyboard]) .mushaf-controls-hidden :is(.mushaf-toolbar,.mushaf-app-nav){
+   transition:opacity 150ms var(--ease-out),transform 180ms var(--ease-out),visibility 0s 150ms;
+ }
+ .mushaf-controls-hidden .mushaf-toolbar{transform:translateY(-12px)}
+ html:not([data-motion-input=keyboard]) .mushaf-app-nav::before{
+   clip-path:inset(0 round 22px);transition:clip-path var(--motion-state) var(--ease-drawer)
+ }
+ html:not([data-motion-input=keyboard]) .mushaf-controls-hidden .mushaf-app-nav::before{
+   clip-path:inset(0 calc(50% - 28px) round 22px);transition-duration:180ms
+ }
+ html:not([data-motion-input=keyboard]) .mushaf-app-tab{
+   transition:transform var(--motion-state) var(--ease-drawer),opacity 160ms var(--ease-out),background-color 160ms ease;
+ }
+ .mushaf-controls-hidden .mushaf-app-tab:nth-child(-n+2){transform:translateX(-14px)}
+ .mushaf-controls-hidden .mushaf-app-tab:nth-child(n+3){transform:translateX(14px)}
+ html:not([data-motion-input=keyboard]) .mushaf-page-badge::before,html:not([data-motion-input=keyboard]) .mushaf-page-badge::after{
+   transition:opacity 150ms var(--ease-out),transform 200ms var(--ease-out)
+ }
+ .mushaf-reader:not(.mushaf-controls-hidden) .mushaf-page-badge::before,.mushaf-reader:not(.mushaf-controls-hidden) .mushaf-page-badge::after{transform:scaleX(.15)}
+ @supports (transition-behavior:allow-discrete){
+  html:not([data-motion-input=keyboard]) :is(.mushaf-modal,.q-library-dialog){
+    transition:opacity 160ms var(--ease-out),transform 250ms var(--ease-drawer),display 180ms allow-discrete,overlay 180ms allow-discrete;
+  }
+  :is(.mushaf-modal,.q-library-dialog):not([open]){opacity:0}
+  .q-library-dialog:not([open]){transform:translateY(3%)}
+  @starting-style{.q-library-dialog[open]{opacity:0;transform:translateY(3%)}.mushaf-modal[open]{opacity:0}}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .mushaf-toolbar,.mushaf-app-nav{transition:opacity 100ms ease,visibility 100ms!important}
+}

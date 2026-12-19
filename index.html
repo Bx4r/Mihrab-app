@@ -58,8 +58,8 @@ body>*{position:relative;z-index:1}
 .hinner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:8px;}
 .brand{display:flex;align-items:center;gap:8px}
 .brand-icon{width:42px;height:42px;border-radius:12px;object-fit:cover;background:transparent;flex-shrink:0}
-.brand-name{font-family:var(--saudi);font-size:1.55rem;font-weight:700;color:var(--goldl);line-height:1;}
-.brand-sub{font-size:.7rem;color:var(--text3);margin-top:1px}
+
+
 .hdates{display:flex;flex-direction:column;align-items:center;gap:1px}
 .hdate-g{font-size:.8rem;color:var(--text3)}
 .hdate-h{font-family:var(--saudi);font-size:.9rem;color:var(--goldl);font-weight:700}
@@ -269,7 +269,7 @@ body>*{position:relative;z-index:1}
 @keyframes tO{from{opacity:1}to{opacity:0}}
 .cal-print-header{display:none}
 @media(max-width:400px){
-  .brand-name{font-size:1.4rem}.hdate-h,.hdate-g{display:none}
+  .hdate-h,.hdate-g{display:none}
   .pc{padding:11px 10px 18px}.pick-grid{grid-template-columns:1fr}
 }
 
@@ -279,7 +279,7 @@ body>*{position:relative;z-index:1}
   body{background:#fff!important;color:#000!important;padding-bottom:0!important;font-size:11px}
   body::before{display:none!important}
   .app-header{position:static!important;background:#fff!important;border-bottom:2px solid #333!important;padding-top:0!important}
-  .hdate-h,.brand-name{color:#000!important}.hdates{display:flex!important}
+  .hdate-h{color:#000!important}.hdates{display:flex!important}
   .bottom-nav,.tc,.ayah-banner,.city-wrap,.ns-card,.cal-top-actions,.sur-overlay,#surPickOverlay{display:none!important}
   .page{display:none!important;padding:0!important}
   #pg-cal{display:block!important}
@@ -356,7 +356,7 @@ body>*{position:relative;z-index:1}
    Desktop: 1120 = 664 reading + 24 gutter + 432 prayer; mobile: one column. */
 :root{color-scheme:dark;--bg:#101416;--bg2:#1d2529;--bg3:#2c3539;--card:#191f22;--card2:#232b2e;--hbg:var(--bg);--nbg:var(--bg);--text:#eef0ef;--text2:#bdc3c4;--text3:#a1abad;--gold:#d2b77e;--goldl:#e1ca9c;--goldd:#9e885e;--goldp:#e1ca9c;--acc:var(--gold);--acc2:var(--goldl);--border:#30383b;--border2:#535f64;--control:#535f64;--ui:'Cairo',sans-serif;--saudi:'Scheherazade New',serif;--r:20px;--rs:8px;--shadow:none;--shcard:none;--space:24px;--muted:var(--text2);--negative:#ffb6a9}
 html{scroll-padding-top:24px}body{background:var(--bg);font-family:var(--ui);font-size:14px;line-height:1.8;padding-bottom:32px}body::before{display:none}button,input,select,textarea{font-family:var(--ui)}button{touch-action:manipulation}input,select,textarea{font-size:16px;color:var(--text);accent-color:var(--gold)}button,a,input,select,textarea{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold)}input::placeholder,textarea::placeholder{color:var(--text3);opacity:1}button:disabled{opacity:1;color:var(--text3);cursor:default}button:hover{filter:none}button:active:not(:disabled){transform:translateY(1px)}.num,.npc-time,.npc-cntd,.mu-count,.mu-table,.day-dt,.snum,.hdates,input[type=number],.setup-counts{font-variant-numeric:tabular-nums}
-.app-header{position:static;background:var(--bg);border:0;box-shadow:none;padding:env(safe-area-inset-top) 28px 0;}.hinner{max-width:1120px;margin:auto;padding:20px 0;min-height:84px;gap:24px}.brand{gap:12px;flex:1}.brand-icon{width:38px;height:44px;border-radius:0;box-shadow:none}.brand-name{font:400 32px/1.2 var(--saudi);color:var(--text)}.brand-sub{font-size:12px;color:var(--text2);margin-top:2px}.hdates{flex:1;align-items:flex-end;gap:2px}.hdate-h{font:400 12px/1.8 var(--ui);color:var(--text2)}.hdate-g{font-size:12px;color:var(--text3)}
+.app-header{position:static;background:var(--bg);border:0;box-shadow:none;padding:env(safe-area-inset-top) 28px 0;}.hinner{max-width:1120px;margin:auto;padding:20px 0;min-height:84px;gap:24px}.brand{gap:12px;flex:1}.brand-icon{width:38px;height:44px;border-radius:0;box-shadow:none}.hdates{flex:1;align-items:flex-end;gap:2px}.hdate-h{font:400 12px/1.8 var(--ui);color:var(--text2)}.hdate-g{font-size:12px;color:var(--text3)}
 .bottom-nav{position:static;transform:none;width:auto;display:flex;background:none;border:0;box-shadow:none;padding:0;gap:4px;flex-shrink:0}.nav-item{flex:none;flex-direction:row;min-height:44px;gap:8px;padding:10px 16px;font-size:14px;font-weight:400;color:var(--text2);border-radius:8px;background:none;transition:color .15s,background-color .15s}.nav-item:hover{background:var(--card)}.nav-item.active{background:var(--card2);color:var(--text)}.ni-icon{display:flex;align-items:center;margin:0}.ni-icon svg{width:18px;height:18px}.nav-item.active .ni-icon{transform:none}.ni-bar{display:none}
 .page{min-height:calc(100dvh - 116px)}.pc,#settingsContent{max-width:1176px;padding:28px 28px 48px}.screen-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px}.screen-heading h1,.mu-top h1,.settings-hero h1{font:600 26px/1.6 var(--ui);color:var(--text);margin:0 0 4px}.screen-heading p,.settings-hero p{font-size:14px;color:var(--text2);line-height:1.8}.screen-heading .btn{flex-shrink:0}.btn{font:600 13px/1.5 var(--ui);min-height:44px;padding:11px 18px;border-radius:8px;box-shadow:none;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:background-color .15s,color .15s}.btn-main{background:var(--text);color:var(--bg);border:1px solid var(--text)}.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--control)}.btn-ghost:hover{background:var(--bg2);border-color:var(--text2)}.btn-sm{min-height:40px;font-size:12px}.btn svg,.inline-icon{width:18px;height:18px;flex-shrink:0}.stline{display:none}
 .daily-layout{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(0,1fr);gap:24px;align-items:start}.daily-reading,.daily-prayer{min-width:0}.reading-section-label{font:600 16px/1.8 var(--ui);margin-bottom:12px}.focus-tabs{display:flex;gap:4px;max-width:100%;padding:0;margin-bottom:16px;border-bottom:1px solid var(--border);background:none;border-radius:0}.focus-tabs button{flex:1;min-height:44px;min-width:0;cursor:pointer;border:0;border-bottom:2px solid transparent;background:none;font:400 14px var(--ui);color:var(--text2);padding:12px 8px}.focus-tabs button[aria-pressed=true]{border-bottom-color:var(--text);color:var(--text);background:none;border-radius:0}.focus-heading{font-size:14px;font-weight:400;color:var(--text2);margin:12px 0}.reading-card{border:0;border-radius:20px;box-shadow:none;background:var(--card);padding:8px 24px;margin-bottom:16px}.reading-card .rc-title{display:none}.read-row{display:flex;align-items:center;padding:22px 0;gap:20px;border:0}.read-row+.read-row{border-top:1px solid var(--border)}.read-name .sr-s{font:400 13px/1.8 var(--ui);color:var(--text2)}.read-name strong{font:400 42px/1.5 var(--saudi);color:var(--goldl);overflow-wrap:anywhere}.read-name:not(:disabled) strong::after{content:'⌄';font:400 16px var(--ui);color:var(--text2);margin-inline-start:12px}.read-name:disabled{cursor:default}.read-confirm{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--control);border-radius:8px;background:none;font:400 22px var(--ui);color:var(--text2)}.read-confirm[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}.reading-card>p{padding:12px 0}.focus-note,.focus-lock,.focus-empty{font-size:12px;line-height:1.9;color:var(--text2);text-align:start}.focus-lock{color:var(--gold)}.npc{background:var(--card);border:0;box-shadow:none;border-radius:20px;padding:22px 24px;margin:0 0 16px}.npc::before{display:none}.npc-label{font:400 13px/1.8 var(--ui);color:var(--text2)}.npc-name{font:400 30px/1.6 var(--saudi);color:var(--text);margin:6px 0}.npc-time{font:400 34px/1.5 var(--ui);color:var(--text)}.npc-cntd{font-size:13px;line-height:1.9;color:var(--goldl);padding:12px 0 0;margin:12px 0 8px;border-top:1px solid var(--border)}.npc-city{font-size:12px;color:var(--text2);line-height:1.9}.today-times{padding:20px 24px;background:var(--card);border-radius:20px}.today-times h2{font-size:14px;font-weight:600;margin-bottom:8px}.today-times-row{display:flex;justify-content:space-between;gap:20px;font-size:13px;padding:7px 0;color:var(--text2)}.today-times-row bdi{color:var(--text);font-variant-numeric:tabular-nums}.today-times-row.is-next{color:var(--goldl)}.today-times-row.is-next bdi{color:var(--goldl)}.ayah-banner{margin:24px 0 0;padding:24px 0 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;text-align:right;overflow:visible}.ayah-banner::before,.ayah-banner::after{display:none}.ayah-text{font:400 26px/1.9 var(--saudi);color:var(--text);margin-bottom:4px;max-width:880px}.ayah-ref{font:400 12px var(--ui);color:var(--text2)}.ns-card{background:var(--card);border:0;border-radius:20px;padding:24px;box-shadow:none}.ns-card p{font-size:14px}.ns-icon,.ei{display:none}
@@ -367,8 +367,8 @@ html{scroll-padding-top:24px}body{background:var(--bg);font-family:var(--ui);fon
 .setup-screen{background:var(--bg)}.setup-brand strong{color:var(--text)}.setup-brand small{font-size:12px}.setup-heading{font:600 26px/1.7 var(--ui);color:var(--text)}.setup-description{font-size:14px;line-height:1.9}.setup-progress li{font-size:12px;border-color:var(--border);color:var(--text2)}.setup-progress li.current{border-color:var(--text);color:var(--text)}.setup-progress li.done{border-color:var(--control)}.setup-card{border:0;border-radius:20px;background:var(--card);padding:20px}.setup-actions .btn{font-size:12px}.setup-counts{font-size:13px}.setup-counts strong{color:var(--text)}.setup-search{font-size:13px}.setup-table th{background:var(--card);color:var(--text2);font-size:12px}.setup-table tr:has(input:checked){background:var(--bg2)}.setup-table tr.selected{background:none}.setup-table td{border-color:var(--border)}.setup-table .surah-name{font-size:24px}.setup-table small{font-size:11px}.setup-hint{font-size:12px}.setup-toggle,.setup-field{font-size:14px}.setup-toggle small{font-size:12px}.setup-iqama label{font-size:13px}.setup-status{font-size:13px;color:var(--text2)}.setup-notification-state{font-size:13px}.setup-footer{background:var(--bg);border-color:var(--border);padding-bottom:calc(16px + env(safe-area-inset-bottom))}.setup-error{font-size:13px;color:var(--negative)}
 .sur-panel{background:var(--card);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px 20px 20px}.pick-title{font:600 20px/1.8 var(--ui);color:var(--text)}.pick-search{font-size:16px;min-height:48px;background:var(--bg);border-color:var(--control);border-radius:8px}.pick-grid{gap:8px}.pick-item{background:var(--bg2);border:0;border-radius:8px;min-height:64px;padding:10px 12px}.pick-item:hover{background:var(--card2)}.pick-name{font:400 24px/1.5 var(--saudi)}.pick-num{background:none;color:var(--text2);font:400 12px var(--ui);width:24px}.pick-sub{font-size:12px;color:var(--text2)}.sur-close{min-height:44px;border-color:var(--control);border-radius:8px;background:var(--bg2);font-size:14px}.sur-badge{font-size:13px}.sur-badge.place{background:var(--bg2);color:var(--text)}.sur-num{font-size:13px}.toast{background:var(--card2);border:1px solid var(--control);border-radius:8px;color:var(--text);font-size:13px;box-shadow:none;max-width:min(520px,calc(100vw - 32px))}.tc{bottom:28px}
 @media(min-width:800px){.week-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}.day-head{padding:14px 8px}.day-name{font-size:14px!important}.day-col{min-width:0}.days-scroll{overflow-x:auto}.day-col .sr-s{font-size:11px}.sur-panel{border-radius:20px;margin-bottom:20px;max-width:620px}}
-@media(max-width:799px){body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}.app-header{padding-inline:20px}.hinner{min-height:78px;padding-block:16px;gap:12px}.hdates{flex:none}.brand{flex:1}.brand-name{font-size:30px}.brand-icon{width:32px;height:38px}.brand-sub,.hdate-h,.hdate-g{font-size:11px}.bottom-nav{position:fixed;inset:auto 0 0;transform:none;z-index:300;gap:0;width:100%;background:var(--bg);border-top:1px solid var(--border);border-radius:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}.nav-item{flex:1;flex-direction:column;gap:4px;min-height:54px;padding:6px 8px;font-size:12px;color:var(--text2)}.nav-item.active{background:var(--card2);color:var(--text)}.ni-icon svg{width:20px;height:20px}.pc,#settingsContent{padding:20px 20px 32px}.screen-heading{align-items:flex-start;margin-bottom:20px;gap:12px}.screen-heading h1,.mu-top h1,.settings-hero h1{font-size:23px}.screen-heading p{font-size:13px}.screen-heading .btn{padding:8px 12px;min-height:40px;font-size:12px}.daily-layout{grid-template-columns:1fr;gap:24px}.daily-reading{order:0}.daily-prayer{order:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.daily-prayer .npc,.daily-prayer .today-times{padding:20px;margin:0}.npc-name{font-size:26px}.npc-time{font-size:28px}.npc-label{font-size:12px}.npc-cntd{font-size:12px}.npc-city{font-size:12px}.today-times h2{font-size:13px}.today-times-row{font-size:12px;padding:6px 0;gap:8px}.reading-card{padding:4px 20px}.read-row{padding:18px 0;gap:16px}.read-name strong{font-size:38px}.ayah-banner{margin-top:24px;padding-top:20px}.ayah-text{font-size:25px}.cal-top{margin-bottom:20px;gap:12px}.cal-top-actions{gap:8px;display:grid;grid-template-columns:repeat(2,1fr);width:100%}.cal-top-actions .btn{min-height:44px}.week-grid{display:flex;gap:16px}.day-col{gap:12px;flex:0 0 100%;scroll-snap-align:center}.day-head{min-height:76px;padding:12px}.phead{margin-bottom:8px}.pname{font-size:14px}.pcard{padding:16px 18px;border-radius:20px}.rrbtn,.edit-btn{min-width:44px;width:44px;height:44px}.rlist{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ritem+.ritem{border-top:0;border-inline-start:1px solid var(--border);padding-inline-start:16px}.rtext{font-size:28px}.rlabel{font-size:12px}.ritem-row{align-items:start;flex-wrap:wrap}.ritem-main{flex-basis:100%}.edit-btn{border:1px solid var(--control);margin-top:8px}.edit-btn svg{width:18px;height:18px}.settings-section{display:block;padding:24px 0}.settings-section-head{position:static;padding:0;margin-bottom:16px}.settings-section-head h2{font-size:17px}.settings-section-head p{font-size:13px}.settings-hero{align-items:flex-start;gap:16px}.settings-hero .btn{align-self:flex-start}.settings-shortcuts{gap:20px;margin-bottom:8px}.settings-shortcuts a{font-size:13px}.settings-hero p{font-size:13px}.mu-home-grid{display:block}.mu-hero,.mu-panel{padding:20px;margin-bottom:20px}.mu-count{font-size:32px}.mu-table{font-size:13px}.mu-table td{padding:12px 4px}.mu-table th{font-size:12px;padding:8px 4px}.mu-top h1{font-size:23px}.mu-top .mu-chip{font-size:12px}.mu-panel h3{font-size:15px}.mu-top{gap:12px}.tc{bottom:calc(90px + env(safe-area-inset-bottom))}.setup-heading{font-size:24px}.setup-progress li{font-size:11px}.setup-card{padding:16px}.setup-table .surah-name{font-size:23px}.setup-hint{font-size:12px}.role-title{font-size:25px}.role-choice{padding:22px 20px}.setup-toggle small{font-size:12px}}
-@media(max-width:430px){.daily-prayer{grid-template-columns:1fr}.daily-prayer .npc{text-align:start;display:grid;grid-template-columns:1fr auto;gap:0 16px}.daily-prayer .npc .npc-label{grid-column:1}.daily-prayer .npc .npc-name{grid-column:1;margin:4px 0}.daily-prayer .npc .npc-time{grid-column:2;grid-row:1/3;align-self:center}.daily-prayer .npc .npc-cntd,.daily-prayer .npc .npc-city{grid-column:1/-1}.screen-heading{flex-wrap:wrap}.screen-heading .btn{min-height:40px}.brand-sub,.hdate-h,.hdate-g{font-size:11px}.settings-hero{flex-direction:column}.settings-hero h1{font-size:23px}.setup-progress li{font-size:11px}.setup-table th:not(:first-child){width:62px}.setup-screen{padding-inline:16px}.role-choice strong{font-size:18px}.role-choice small{font-size:12px}.role-symbol{flex-basis:24px;width:24px}.role-note{font-size:12px}}
+@media(max-width:799px){body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}.app-header{padding-inline:20px}.hinner{min-height:78px;padding-block:16px;gap:12px}.hdates{flex:none}.brand{flex:1}.brand-icon{width:32px;height:38px}.hdate-h,.hdate-g{font-size:11px}.bottom-nav{position:fixed;inset:auto 0 0;transform:none;z-index:300;gap:0;width:100%;background:var(--bg);border-top:1px solid var(--border);border-radius:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}.nav-item{flex:1;flex-direction:column;gap:4px;min-height:54px;padding:6px 8px;font-size:12px;color:var(--text2)}.nav-item.active{background:var(--card2);color:var(--text)}.ni-icon svg{width:20px;height:20px}.pc,#settingsContent{padding:20px 20px 32px}.screen-heading{align-items:flex-start;margin-bottom:20px;gap:12px}.screen-heading h1,.mu-top h1,.settings-hero h1{font-size:23px}.screen-heading p{font-size:13px}.screen-heading .btn{padding:8px 12px;min-height:40px;font-size:12px}.daily-layout{grid-template-columns:1fr;gap:24px}.daily-reading{order:0}.daily-prayer{order:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.daily-prayer .npc,.daily-prayer .today-times{padding:20px;margin:0}.npc-name{font-size:26px}.npc-time{font-size:28px}.npc-label{font-size:12px}.npc-cntd{font-size:12px}.npc-city{font-size:12px}.today-times h2{font-size:13px}.today-times-row{font-size:12px;padding:6px 0;gap:8px}.reading-card{padding:4px 20px}.read-row{padding:18px 0;gap:16px}.read-name strong{font-size:38px}.ayah-banner{margin-top:24px;padding-top:20px}.ayah-text{font-size:25px}.cal-top{margin-bottom:20px;gap:12px}.cal-top-actions{gap:8px;display:grid;grid-template-columns:repeat(2,1fr);width:100%}.cal-top-actions .btn{min-height:44px}.week-grid{display:flex;gap:16px}.day-col{gap:12px;flex:0 0 100%;scroll-snap-align:center}.day-head{min-height:76px;padding:12px}.phead{margin-bottom:8px}.pname{font-size:14px}.pcard{padding:16px 18px;border-radius:20px}.rrbtn,.edit-btn{min-width:44px;width:44px;height:44px}.rlist{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ritem+.ritem{border-top:0;border-inline-start:1px solid var(--border);padding-inline-start:16px}.rtext{font-size:28px}.rlabel{font-size:12px}.ritem-row{align-items:start;flex-wrap:wrap}.ritem-main{flex-basis:100%}.edit-btn{border:1px solid var(--control);margin-top:8px}.edit-btn svg{width:18px;height:18px}.settings-section{display:block;padding:24px 0}.settings-section-head{position:static;padding:0;margin-bottom:16px}.settings-section-head h2{font-size:17px}.settings-section-head p{font-size:13px}.settings-hero{align-items:flex-start;gap:16px}.settings-hero .btn{align-self:flex-start}.settings-shortcuts{gap:20px;margin-bottom:8px}.settings-shortcuts a{font-size:13px}.settings-hero p{font-size:13px}.mu-home-grid{display:block}.mu-hero,.mu-panel{padding:20px;margin-bottom:20px}.mu-count{font-size:32px}.mu-table{font-size:13px}.mu-table td{padding:12px 4px}.mu-table th{font-size:12px;padding:8px 4px}.mu-top h1{font-size:23px}.mu-top .mu-chip{font-size:12px}.mu-panel h3{font-size:15px}.mu-top{gap:12px}.tc{bottom:calc(90px + env(safe-area-inset-bottom))}.setup-heading{font-size:24px}.setup-progress li{font-size:11px}.setup-card{padding:16px}.setup-table .surah-name{font-size:23px}.setup-hint{font-size:12px}.role-title{font-size:25px}.role-choice{padding:22px 20px}.setup-toggle small{font-size:12px}}
+@media(max-width:430px){.daily-prayer{grid-template-columns:1fr}.daily-prayer .npc{text-align:start;display:grid;grid-template-columns:1fr auto;gap:0 16px}.daily-prayer .npc .npc-label{grid-column:1}.daily-prayer .npc .npc-name{grid-column:1;margin:4px 0}.daily-prayer .npc .npc-time{grid-column:2;grid-row:1/3;align-self:center}.daily-prayer .npc .npc-cntd,.daily-prayer .npc .npc-city{grid-column:1/-1}.screen-heading{flex-wrap:wrap}.screen-heading .btn{min-height:40px}.hdate-h,.hdate-g{font-size:11px}.settings-hero{flex-direction:column}.settings-hero h1{font-size:23px}.setup-progress li{font-size:11px}.setup-table th:not(:first-child){width:62px}.setup-screen{padding-inline:16px}.role-choice strong{font-size:18px}.role-choice small{font-size:12px}.role-symbol{flex-basis:24px;width:24px}.role-note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html,.days-scroll{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}button:active:not(:disabled){transform:none}}
 @media print{body{background:#fff!important;color:#000!important;padding:0}.app-header,.bottom-nav,.screen-heading,.settings-shortcuts,.setup-screen,.role-screen,.btn,.pactions,.edit-btn,.nav-arr,.tc{display:none!important}.pc{max-width:none;padding:0}.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.day-col{display:flex;gap:6px}.day-head,.pcard,.ritem{background:white!important;border:1px solid #ccc!important;border-radius:0!important;color:black!important;box-shadow:none!important;break-inside:avoid}.pname,.rtext,.day-name,.day-dt,.rlabel{color:#000!important}.rlist{display:block}.ritem+.ritem{border-inline-start:0}.rtext{font-size:18px}.pcard{padding:6px}.day-head{min-height:0}.rlabel{font-size:10px}}
 
@@ -394,7 +394,7 @@ html[data-motion-input=keyboard] button{transition:none}
 .toast{animation:none;opacity:0;transform:translateY(12px);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}.toast.is-visible{opacity:1;transform:translateY(0)}
 @media(hover:hover) and (pointer:fine){.btn:hover,.role-choice:hover,.pick-item:hover{border-color:var(--text2)}}
 @media(hover:none), (pointer:coarse){.nav-item:hover{background:transparent}.nav-item.active:hover{background:var(--card2)}.bottom-nav.motion-track .nav-item.active:hover{background:transparent}.btn:hover{filter:none}.rrbtn:hover{transform:none}.pcard:hover{transform:none}.stbl tr:hover td{background:inherit}}
-/* Compact screens and touch-only devices always keep the existing three destinations below. */
+/* Compact screens and touch-only devices always keep the four destinations below. */
 @media(max-width:1023px), (hover:none) and (pointer:coarse){
  body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}.bottom-nav{position:fixed;inset:auto 0 0;top:auto;bottom:0;left:0;right:0;transform:none;z-index:300;display:flex;gap:0;width:100%;height:auto;background:var(--bg);border-top:1px solid var(--border);border-radius:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
  .bottom-nav .nav-item{flex:1;flex-direction:column;gap:4px;min-height:54px;padding:6px 8px;font-size:12px}.ni-icon svg{width:20px;height:20px}.tc{bottom:calc(90px + env(safe-area-inset-bottom,0px))}.bottom-nav .motion-plane{border-radius:8px}
@@ -404,6 +404,7 @@ html[data-motion-input=keyboard] button{transition:none}
 
 </style>
 <link rel="stylesheet" href="./quran.css"/>
+<link rel="stylesheet" href="./mihrab.css"/>
 <link rel="stylesheet" href="./mushaf.css"/>
 </head>
 <body>
@@ -417,8 +418,7 @@ html[data-motion-input=keyboard] button{transition:none}
 <header class="app-header">
 <div class="hinner">
   <div class="brand">
-    <img src="./icon.svg" class="brand-icon" alt="محراب" />
-    <div><div class="brand-name">محراب</div><div class="brand-sub">تقويم الإمام</div></div>
+    <svg class="brand-icon" role="img" aria-label="محراب" viewBox="36 18 184 204" focusable="false"><g fill="#ddc38c"><path d="M40 218V120C40 82 83 52 120 22V64C94 86 72 101 72 126V218Z M216 218V120C216 82 173 52 136 22V64C162 86 184 101 184 126V218Z"/></g></svg>
   </div>
 <nav class="bottom-nav" aria-label="التنقل الرئيسي">
   <button class="nav-item active" id="nav-home"     onclick="goto('home')"     aria-label="الرئيسية"><span class="ni-icon"></span><span>الرئيسية</span><div class="ni-bar"></div></button>
@@ -445,8 +445,8 @@ html[data-motion-input=keyboard] button{transition:none}
 <div id="pg-settings" class="page"><div class="pc" id="settingsContent"></div></div>
 
 <!-- Surah Info Popup -->
-<div id="surOverlay" style="display:none" onclick="closeSurInfo()">
-  <div class="sur-panel" onclick="event.stopPropagation()">
+<div id="surOverlay" style="display:none">
+  <div class="sur-panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="معلومات السورة">
     <div class="sur-handle"></div>
     <div id="surPanelInner"></div>
   </div>
@@ -454,8 +454,8 @@ html[data-motion-input=keyboard] button{transition:none}
 
 
 <!-- Surah Picker -->
-<div id="surPickOverlay" style="display:none" onclick="closeSurPick()">
-  <div class="sur-panel" onclick="event.stopPropagation()">
+<div id="surPickOverlay" style="display:none">
+  <div class="sur-panel" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="pickTitle">
     <div class="sur-handle"></div>
     <div class="pick-title" id="pickTitle">اختر السورة</div>
     <input class="pick-search" id="pickSearch" aria-label="ابحث عن سورة أو مقطع" placeholder="ابحث عن سورة أو مقطع..." oninput="filterPick(this.value)"/>
@@ -465,10 +465,10 @@ html[data-motion-input=keyboard] button{transition:none}
 </div>
 
 <!-- Prayer Time Adjust Modal -->
-<div id="timeAdjOverlay" style="display:none" onclick="closeTimeAdj()">
-  <div class="sur-panel" onclick="event.stopPropagation()" style="max-height:80vh">
+<div id="timeAdjOverlay" style="display:none">
+  <div class="sur-panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="ضبط أوقات الصلاة" style="max-height:80vh">
     <div class="sur-handle"></div>
-    <div class="pick-title">⏰ ضبط أوقات الصلاة</div>
+    <div class="pick-title">ضبط أوقات الصلاة</div>
     <div style="font-size:.8rem;color:var(--text3);text-align:center;margin-bottom:14px">اضغط + أو − لضبط كل صلاة حسب مسجدك</div>
     <div id="timeAdjRows"></div>
     <button class="sur-close" style="margin-top:14px" onclick="closeTimeAdj()">حفظ وإغلاق</button>
@@ -704,13 +704,7 @@ function goto(p){
   document.querySelectorAll('.nav-item').forEach(el=>el.setAttribute('aria-current',el.id==='nav-'+p?'page':'false'));
   curPage=p;window.scrollTo(0,0);
   if(p==='home')renderHome();
-  if(p==='cal') {
-    renderCal();
-    setTimeout(() => {
-      const todayIndex = ST.week.findIndex(d => isToday(new Date(d.date)));
-      if (todayIndex > -1) scrollDayTo(todayIndex);
-    }, 50);
-  }
+  if(p==='cal')renderCal();
   if(p==='settings')renderSettings();
   if(p==='quran')MihrabQuran.render();
 }
@@ -722,75 +716,156 @@ function poolItems(pr, rakah){
   ST.passages.filter(p=>p.prayer===pr && p.rakah===rakah).forEach(p=>{items.push({id:'p'+p.id,label:p.sname+'('+p.from+'–'+p.to+')',n:p.n,from:p.from,to:p.to});});
   return items;
 }
-function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
+// Suggestions are a plan, never history. Only checked rakahs block a surah.
+// A seven-day window carries Saturday's confirmations into the next week.
+const RAKAHS=['r1','r2'];
+const calendarDay=date=>Math.floor((new Date(date).getTime()+10800000)/86400000);
+const sameReading=(a,b)=>a?.n===b?.n&&a?.from===b?.from&&a?.to===b?.to;
 function orderedReadings(a,b){return !!a?.n && !!b?.n && (a.n<b.n || (a.n===b.n && a.from<b.from));}
-function emptyReading(notice=''){return {label:'غير محدد',n:0,from:0,to:0,notice};}
-function repairInvalidReadings(){
-  let changed=false;
-  for(const [di,day] of (ST.week||[]).entries()){
-    for(const [si,slot] of (day.slots||[]).entries()){
-      if(!actualRecord(day.date,slot.prayer) && slot.r1?.n && slot.r2?.n && !orderedReadings(slot.r1,slot.r2)){
-        day.slots[si]=genSlot(PKEYS[si],new Date(day.date),di);changed=true;
+function emptyReading(){return {label:'اختر سورة',n:0,from:0,to:0};}
+function randomChoice(list){
+  if(list.length<2)return list[0];
+  if(!globalThis.crypto?.getRandomValues)return list[Math.floor(Math.random()*list.length)];
+  // Rejection sampling avoids modulo bias, including for non-power-of-two pools.
+  const bound=4294967296-(4294967296%list.length),word=new Uint32Array(1);
+  do{crypto.getRandomValues(word);}while(word[0]>=bound);
+  return list[word[0]%list.length];
+}
+function confirmedHistory(){
+  return Object.values(ST.readingLog||{}).filter(Boolean).map(log=>({
+    day:calendarDay(log.date),prayer:PKEYS.indexOf(log.prayer),
+    numbers:RAKAHS.map(r=>log[r]?.n).filter(Boolean)
+  }));
+}
+function recentSurahs(history,day,si){
+  const blocked=new Set();
+  for(const entry of history){
+    const age=day-entry.day;
+    if(age<0||age>=7||(age===0&&entry.prayer>=si))continue;
+    for(const n of entry.numbers)blocked.add(n);
+  }
+  return blocked;
+}
+function fridayPair(){
+  return {prayer:'fajr',r1:canonicalReading({n:32,from:1,to:30}),r2:canonicalReading({n:76,from:1,to:31}),locked:true};
+}
+function candidates(pr,rk,blocked,fixed,keep){
+  if(fixed)return [fixed];
+  const choices=new Map();
+  for(const item of poolItems(pr,rk).concat(keep||[])){
+    if(item?.n&&!blocked.has(item.n))choices.set([item.n,item.from,item.to].join('/'),item);
+  }
+  return [...choices.values()];
+}
+// Only try complete, ordered pairs first. An unchecked plan may be reused when
+// a pool is small. A confirmed surah never enters the fallback candidate list.
+function pickTwo(pr,{blocked,planned,actual,old,redraw=false,keep=false,previous,selected,affected}){
+  const first=candidates(pr,'r1',blocked,actual?.r1,keep&&old?.r1);
+  const second=candidates(pr,'r2',blocked,actual?.r2,keep&&old?.r2);
+  let best=Infinity,options=[];
+  const cost=r=>planned.get(r?.n)||0;
+  const stable=r=>keep&&r?.n&&!blocked.has(r.n)&&!affected.has(r.n);
+  const fixedA=stable(old?.r1),fixedB=stable(old?.r2);
+  function consider(a,b){
+    const unmodified=Number(sameReading(a,old?.r1))+Number(sameReading(b,old?.r2));
+    const reuse=cost(a)+cost(b)+(a&&b&&a.n===b.n?1:0);
+    // Compare legal pairs by priority. A week has at most 42 readings.
+    const sameAsDraw=redraw&&unmodified===2;
+    const repeatsSelection=Number(selected.has(a?.n))+Number(selected.has(b?.n));
+    const changesOther=Number(fixedA&&!sameReading(a,old.r1))+Number(fixedB&&!sameReading(b,old.r2));
+    const consecutive=Number(previous?.has(a?.n)??false)+Number(previous?.has(b?.n)??false);
+    const score=((((Number(sameAsDraw)*3+repeatsSelection)*3+changesOther)*100+reuse)*3+consecutive)*3+(keep?2-unmodified:0);
+    if(score>best)return;
+    if(score<best){options=[];best=score;}
+    options.push([a,b]);
+  }
+  for(const a of first)for(const b of second)if(orderedReadings(a,b))consider(a,b);
+  if(!options.length){
+    if(actual?.r1||actual?.r2)return [actual.r1||emptyReading(),actual.r2||emptyReading()];
+    for(const a of first)consider(a,null);
+    for(const b of second)consider(null,b);
+  }
+  const pair=randomChoice(options)||[];
+  return [pair[0]||emptyReading(),pair[1]||emptyReading()];
+}
+function scheduleReadings({fresh=false,after=-1,redraw=-1,selected=[],exclude=null}={}){
+  const history=confirmedHistory(),today=calendarDay(new Date());
+  const planned=new Map(),previous=new Map(),manual=new Set(selected.filter(Boolean));
+  const affected=new Set(manual);
+  const reserve=n=>{if(n)planned.set(n,(planned.get(n)||0)+1);};
+  function remember(pr,slot){
+    const numbers=RAKAHS.map(k=>slot?.[k]?.n).filter(Boolean);
+    previous.set(pr,new Set(numbers));numbers.forEach(reserve);
+  }
+  let changed=0;
+  // Reserve fixed Friday Fajr during planning, without marking it as read.
+  if(ST.fridayFajrLock!==false&&ST.week.some(d=>calendarDay(d.date)>=today&&new Date(d.date).getDay()===5)){
+    reserve(32);reserve(76);
+  }
+  for(const [di,day] of ST.week.entries()){
+    const date=calendarDay(day.date);
+    for(const [si,pr] of PKEYS.entries()){
+      const index=di*PKEYS.length+si,old=day.slots[si],actual=actualRecord(day.date,pr);
+      const locked=pr==='fajr'&&new Date(day.date).getDay()===5&&ST.fridayFajrLock!==false;
+      const eligible=fresh||index===redraw||(index>after&&date>=today);
+      if(!eligible){
+        if(date>=today&&old&&!old.locked)remember(pr,old);
+        continue;
       }
+      if(locked){
+        const friday=fridayPair();
+        if(RAKAHS.every(k=>!actual?.[k]||sameReading(actual[k],friday[k]))){
+          if(!old?.locked||RAKAHS.some(k=>!sameReading(old[k],friday[k]))||old.rotationNotice){
+            day.slots[si]=friday;changed++;
+          }
+          continue;
+        }
+      }
+      const blocked=recentSurahs(history,date,si);
+      const removed=exclude?.pr===pr&&old?.[exclude.rk]?.id===exclude.id&&!actual?.[exclude.rk];
+      const conflict=RAKAHS.some(k=>!actual?.[k]&&old?.[k]?.n&&
+        (blocked.has(old[k].n)||affected.has(old[k].n)));
+      const incomplete=!old?.r1?.n||!old?.r2?.n;
+      const reordered=!incomplete&&!orderedReadings(old.r1,old.r2);
+      const refresh=fresh||index===redraw||removed||conflict||incomplete||reordered||old?.locked;
+      let slot=old;
+      if(refresh){
+        const retain=!fresh&&index!==redraw&&!old?.locked;
+        const preserved=removed?{...old,[exclude.rk]:null}:old;
+        const [r1,r2]=pickTwo(pr,{blocked,planned,actual,old:preserved,redraw:index===redraw,keep:retain,previous:previous.get(pr),selected:manual,affected});
+        slot={prayer:pr,r1,r2,locked:false,notice:''};
+        if(!old||!sameReading(old.r1,r1)||!sameReading(old.r2,r2)||old.locked||old.notice||old.rotationNotice){
+          day.slots[si]=slot;changed++;
+          if(!fresh)for(const k of RAKAHS)if(slot[k].n&&!sameReading(old?.[k],slot[k]))affected.add(slot[k].n);
+        }
+      }else if(old.rotationNotice||old.notice){
+        delete old.rotationNotice;old.notice='';changed++;
+      }
+      remember(pr,slot);
+    }
+    if(fresh&&date<today&&date+1===today){
+      // Elapsed, unconfirmed prayers must not consume the remaining week's pool.
+      planned.clear();previous.clear();
+      if(ST.fridayFajrLock!==false&&di<5){reserve(32);reserve(76);}
     }
   }
-  if(changed)save();
+  return changed;
 }
-
-function pickTwo(pr, di, oldR1Id, oldR2Id, avoid=new Set()){
-  const all1=poolItems(pr,'r1'),all2=poolItems(pr,'r2');
-  const p1=all1.filter(r=>!avoid.has(r.n)),p2=all2.filter(r=>!avoid.has(r.n));
-  if((all1.length&&!p1.length)||(all2.length&&!p2.length))return null;
-  if(!p1.length && !p2.length) return avoid.size?null:[{label:'—',n:0,from:0,to:0},{label:'—',n:0,from:0,to:0}];
-  if(!p1.length) { const b=rand(p2); return [{label:'—',n:0,from:0,to:0}, b]; }
-  if(!p2.length) { const a=rand(p1); return [a, {label:'—',n:0,from:0,to:0}]; }
-  
-  let pairs = [];
-  for(const a of p1){
-    for(const b of p2){
-      if(orderedReadings(a,b)) pairs.push([a,b]);
-    }
-  }
-  if(!pairs.length){
-    if(avoid.size)return null;
-    const notice='لا يوجد زوج يحافظ على ترتيب المصحف. عدّل قوائم السور في الإعدادات.';
-    return [emptyReading(notice),emptyReading(notice)];
-  }
-  
-  if(oldR1Id && oldR2Id && pairs.length > 1){
-    const alternatives=pairs.filter(p=>!(p[0].id===oldR1Id && p[1].id===oldR2Id));
-    if(alternatives.length)pairs=alternatives;
-  }
-  
-  const usage={};
-  Object.values(ST.readingLog||{}).forEach(log=>{for(const r of [log.r1,log.r2])if(r?.n)usage[r.n]=Math.max(usage[r.n]||0,Date.parse(log.date)||0);});
-  pairs.forEach(p=>p.score=Math.max(usage[p[0].n]||0,usage[p[1].n]||0));
-  const bestScore=Math.min(...pairs.map(p=>p.score));
-  const picked=rand(pairs.filter(p=>p.score===bestScore));
-
-  return picked;
+function repairInvalidReadings(){
+  if(ST.week?.length&&scheduleReadings())save();
 }
-function genSlot(pr,date,di,oldR1Id,oldR2Id){
-  if(pr==='fajr'&&date&&new Date(date).getDay()===5&&ST.fridayFajrLock!==false){
-    return{prayer:pr,r1:{id:'s32',label:'السجدة',n:32,from:1,to:30},r2:{id:'s76',label:'الإنسان',n:76,from:1,to:31},locked:true};
-  }
-  const[r1,r2]=pickTwo(pr, di, oldR1Id, oldR2Id);
-  return{prayer:pr,r1,r2,notice:r1.notice||r2.notice||''};
-}
-function generateWeek(silent=false, baseDate=saudiNow()){
-  const sun=getSunday(baseDate);ST.weekStart=sun.toISOString();ST.week=[];
-  for(let d=0;d<7;d++){
-    const dd=new Date(sun); dd.setDate(dd.getDate()+d);
-    ST.week.push({date: dd.toISOString(), slots: []});
-  }
-  for(let d=0;d<7;d++){
-    ST.week[d].slots = PKEYS.map(p => genSlot(p, new Date(ST.week[d].date), d));
-  }
-  restoreActualReadings();
-  for(let d=0;d<ST.week.length;d++)for(let si=0;si<3;si++)if(actualRecord(ST.week[d].date,PKEYS[si]))cascadeReadings(d,si);
+function generateWeek(silent=false,baseDate=saudiNow()){
+  const sun=getSunday(baseDate);ST.weekStart=sun.toISOString();
+  ST.week=Array.from({length:7},(_,i)=>{
+    const d=new Date(sun);d.setDate(d.getDate()+i);
+    return {date:d.toISOString(),slots:[]};
+  });
+  scheduleReadings({fresh:true});
   save();if(curPage==='home')renderHome();if(curPage==='cal')renderCal();
-  if(!silent)toast(ST.week.some(day=>day.slots.some(sl=>sl.notice))?'تم توليد الجدول؛ توجد قوائم تحتاج تعديلًا للحفاظ على ترتيب المصحف.':' تم توليد جدول الأسبوع',4000);
+  if(!silent)toast('تم تحديث جدول الأسبوع');
 }
+
+
 function autoGenCheck(){
   if(ST.role!=='imam'||!setupComplete())return;
   const nowSun = getSunday(saudiNow()).getTime();
@@ -803,15 +878,18 @@ function reroll(di,si){
   if(!ST.week[di])return;
   const old = ST.week[di].slots[si];
   if(!old || old.locked || actualRecord(ST.week[di].date,old.prayer))return;
-  const newSlot = genSlot(PKEYS[si], new Date(ST.week[di].date), di, old.r1?.id, old.r2?.id);
-  ST.week[di].slots[si] = newSlot;
-  
-  const result=cascadeReadings(di,si);
-
+  const index=di*PKEYS.length+si;
+  scheduleReadings({after:index-1,redraw:index});
   save();
   if(curPage==='cal')renderCal();
   if(curPage==='home')renderHome();
-  toast(cascadeMessage(result,'تم تجديد القراءة'),5000);
+  const fresh=curPage==='cal'?document.querySelector('[data-slot="'+di+'-'+si+'"]'):null;
+  if(fresh){
+    MihrabMotion.animate(fresh.querySelector('.rlist'),[{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180});
+    MihrabMotion.animate(fresh.querySelector('.rrbtn svg'),[{transform:'rotate(-90deg)'},{transform:'rotate(0)'}],{duration:200});
+  }
+  const updated=ST.week[di].slots[si];
+  toast(RAKAHS.every(k=>sameReading(old[k],updated[k]))?'لا يوجد بديل متاح':'تم تجديد القراءة');
 }
 
 /* Actual readings are historical facts, separate from the generated plan. */
@@ -837,32 +915,10 @@ function restoreActualReadings(){
   for(const day of ST.week||[])for(const slot of day.slots||[]){const log=actualRecord(day.date,slot.prayer);if(log){if(log.r1)slot.r1={...log.r1};if(log.r2)slot.r2={...log.r2};slot.notice='';}}
 }
 function cascadeReadings(di,si,includePlan=true){
-  const source=ST.week[di]?.slots[si];if(!source)return {changed:0,unresolved:0};
-  const avoid=new Set(includePlan?[source.r1?.n,source.r2?.n].filter(Boolean):[]);
-  // Unchecked suggestions, including missed prayers, are not reading history.
-  for(const day of ST.week)for(const slot of day.slots){
-    const log=actualRecord(day.date,slot.prayer);
-    if(log)for(const r of [log.r1,log.r2])if(r?.n)avoid.add(r.n);
-  }
-  let changed=0,unresolved=0;
-  for(let d=di;d<ST.week.length;d++)for(let j=d===di?si+1:0;j<3;j++){
-    const day=ST.week[d],slot=day.slots[j];if(!slot)continue;
-    if(actualRecord(day.date,slot.prayer)||readingDay(day.date)<readingDay(new Date()))continue;
-    const conflict=[slot.r1,slot.r2].some(r=>r?.n&&avoid.has(r.n));
-    if(conflict){
-      if(slot.locked){slot.rotationNotice='تكرار مع قراءة سابقة؛ بقيت قراءة فجر الجمعة المثبّتة.';unresolved++;}
-      else{
-        const pair=pickTwo(slot.prayer,d,slot.r1?.id,slot.r2?.id,avoid);
-        if(pair){slot.r1=pair[0];slot.r2=pair[1];slot.notice=pair[0].notice||pair[1].notice||'';slot.rotationNotice='';changed++;}
-        else{slot.rotationNotice='تكرار متبقٍ: لا تتوفر قراءة بديلة مرتبة في قوائم هذه الصلاة. أضف سورًا إلى القائمتين.';unresolved++;}
-      }
-    }else slot.rotationNotice='';
-    for(const r of [slot.r1,slot.r2])if(r?.n)avoid.add(r.n);
-  }
-  return {changed,unresolved};
+  const anchor=ST.week[di]?.slots[si];if(!anchor)return;
+  const selected=includePlan?RAKAHS.map(k=>anchor[k]?.n):[];
+  scheduleReadings({after:di*PKEYS.length+si,selected});
 }
-function cascadeMessage(result,prefix){return prefix+(result.changed?'؛ تم تحديث '+result.changed+' من الصلوات المتبقية.':'')+(result.unresolved?' توجد '+result.unresolved+' صلوات بقي فيها تكرار؛ راجع التنبيه في الجدول.':'');}
-function readingButton(di,si){const message=ST.week[di].slots[si].rotationNotice;return message?`<p class="sr-s" role="status">${esc(message)}</p>`:'';}
 let actualTarget=null,actualFocus=null;
 function actualDialog(html){
   let ov=document.getElementById('actualOverlay');
@@ -928,10 +984,10 @@ function selectReading(n,from,to){
   const key=readingKey(ST.week[di].date,slot.prayer),record=ST.readingLog?.[key];
   if(record){record[rakah]=null;if(!record.r1&&!record.r2)delete ST.readingLog[key];}
   slot.locked=false;
-  const result=cascadeReadings(di,si);
+  cascadeReadings(di,si);
   save();closeSurPick();
   if(curPage==='cal')renderCal();if(curPage==='home')renderHome();
-  toast(cascadeMessage(result,'تم اختيار '+newItem.label),5000);
+  toast('تم اختيار '+newItem.label,1800);
 }
 
 /* ===== SURAH INFO ===== */
@@ -1108,8 +1164,8 @@ function requestGeolocation({automatic=false}={}){
       await fetchByCoords(pos.coords.latitude,pos.coords.longitude,{quiet:automatic,lookupName:true});
       locationFailureShown=false;return true;
     }catch(error){
-      if(!automatic||!locationFailureShown){
-        toast(error?.code===1?'اسمح لمحراب بالموقع من إعدادات المتصفح لتحديثه تلقائياً. يمكنك اختيار المدينة يدوياً.':(validCoords(ST.coords)?'تعذّر تحديث الموقع؛ نستخدم آخر موقع محفوظ الآن.':'تعذّر تحديد الموقع؛ فعّل خدمة الموقع أو اختر مدينتك يدوياً.'),6000);
+      if(!automatic||(!locationFailureShown&&!validCoords(ST.coords))){
+        toast(error?.code===1?'فعّل الموقع أو اختر مدينتك من الإعدادات.':(validCoords(ST.coords)?'تعذّر تحديث الموقع؛ نستخدم آخر موقع محفوظ الآن.':'تعذّر تحديد الموقع؛ فعّل خدمة الموقع أو اختر مدينتك يدوياً.'),6000);
         locationFailureShown=true;
       }
       ensurePrayerTimes();return false;
@@ -1284,14 +1340,19 @@ function syncVisibleArea(){
 window.visualViewport?.addEventListener('resize',syncVisibleArea);
 window.visualViewport?.addEventListener('scroll',syncVisibleArea);
 window.addEventListener('resize',syncVisibleArea);syncVisibleArea();
+const prayerArch=`<svg class="prayer-arch" aria-hidden="true" viewBox="0 0 190 178" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M36 168v-59C36 59 81 48 95 22c14 26 59 37 59 87v59M27 168v-60c0-55 50-70 68-99 18 29 68 44 68 99v60M15 168h160"/>
+ <path d="M63 168v-42h64v42m-62-42c-8-24 21-28 30-46 9 18 38 22 30 46M57 130h76M95 80V68M101 66a7 7 0 1 1-8-10 7 7 0 0 0 8 10M82 168v-11c0-9 10-13 13-18 3 5 13 9 13 18v11M50 168v-27h13m64 0h13v27M56 141v-18m78 18v-18"/>
+ <path d="m64 79 3 5-3 5-3-5zM120 84h6m-3-3v6M95 33v6M92 36h6" />
+</svg>`;
 function homeReadingCard(slot,title){
   const di=ST.week.findIndex(day=>day.slots.includes(slot)),si=PKEYS.indexOf(slot.prayer);
   if(di<0)return '';
   const day=ST.week[di],record=actualRecord(day.date,slot.prayer),canConfirm=readingDay(day.date)<=readingDay(new Date());
   return `<section class="reading-card"><div class="rc-title">${esc(title)}</div>${['r1','r2'].map((r,i)=>{
     const item=slot[r],checked=!!record?.[r];
-    return `<div class="read-row"><button class="read-name" ${item?.n?'':'disabled'} onclick="MihrabQuran.openReading(${di},${si},'${r}')" aria-label="قراءة ${esc(item?.label||'غير محدد')} من المصحف، الركعة ${i?'الثانية':'الأولى'}"><span class="sr-s">الركعة ${i?'الثانية':'الأولى'}</span><strong>${esc(item?.label||'غير محدد')}</strong></button>${!slot.locked?`<button type="button" class="read-edit" onclick="openSurPick(${di},${si},'${r}')" aria-label="تغيير سورة الركعة ${i?'الثانية':'الأولى'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}${canConfirm&&item?.n?`<button class="read-confirm" aria-pressed="${checked}" aria-label="${checked?'إلغاء تأكيد قراءة':'تأكيد قراءة'} ${esc(item.label)} في ${PINFO[slot.prayer].label} الركعة ${i?'الثانية':'الأولى'}" onclick="toggleReadingCheck(${di},${si},'${r}')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg></button>`:''}</div>`;
-  }).join('')}${slot.rotationNotice?`<p class="sr-s" role="status">${esc(slot.rotationNotice)}</p>`:''}${slot.notice?`<p class="sr-s" role="status">${esc(slot.notice)}</p>`:''}</section>`;
+    return `<div class="read-row"><button class="read-name${item?.n?'':' is-empty'}" onclick="${item?.n?'MihrabQuran.openReading':'openSurPick'}(${di},${si},'${r}')" aria-label="${item?.n?'قراءة '+esc(item.label)+' من المصحف':'اختر سورة'}، الركعة ${i?'الثانية':'الأولى'}"><span class="read-book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span><span class="read-copy"><span class="sr-s">الركعة ${i?'الثانية':'الأولى'}</span><strong>${esc(item?.n?item.label:'اختر سورة')}</strong></span></button>${!slot.locked?`<button type="button" class="read-edit" onclick="openSurPick(${di},${si},'${r}')" aria-label="تغيير سورة الركعة ${i?'الثانية':'الأولى'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}${canConfirm&&item?.n?`<button class="read-confirm" aria-pressed="${checked}" aria-label="${checked?'إلغاء تأكيد قراءة':'تأكيد قراءة'} ${esc(item.label)} في ${PINFO[slot.prayer].label} الركعة ${i?'الثانية':'الأولى'}" onclick="toggleReadingCheck(${di},${si},'${r}')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg></button>`:''}</div>`;
+  }).join('')}${slot.notice?`<p class="sr-s" role="status">${esc(slot.notice)}</p>`:''}</section>`;
 }
 function toggleReadingCheck(di,si,rakah){
   const day=ST.week[di],slot=day?.slots[si];
@@ -1300,8 +1361,10 @@ function toggleReadingCheck(di,si,rakah){
   const record=ST.readingLog[key]||{date:day.date,prayer:slot.prayer,r1:null,r2:null};
   const checked=!record[rakah];record[rakah]=checked?{...slot[rakah]}:null;record.recordedAt=new Date().toISOString();
   if(record.r1||record.r2)ST.readingLog[key]=record;else delete ST.readingLog[key];
-  const result=cascadeReadings(di,si,false);save();renderHome();
-  toast(cascadeMessage(result,checked?'تم تأكيد قراءة '+slot[rakah].label:'أُلغي التأكيد؛ السورة متاحة للاقتراح مجددًا'),4500);
+  cascadeReadings(di,si,false);save();renderHome();
+  const mark=document.querySelectorAll('#homeContent .read-confirm')[rakah==='r1'?0:1];
+  MihrabMotion.animate(mark,[{opacity:.6,transform:'scale(.93)'},{opacity:1,transform:'scale(1)'}],{duration:160});
+  toast(checked?'تم تأكيد قراءة '+slot[rakah].label:'أُلغي تأكيد القراءة',1600);
 }
 
 /* ===== HOME ===== */
@@ -1320,7 +1383,7 @@ function focusReadings(next){
   if(!focusReadingManual||!choices.some(c=>c.key===focusReadingKey))focusReadingKey=(next?.dayOffset===1?choices[choices.length-1]:nextChoice)?.key||choices[0]?.key;
   const selected=choices.find(c=>c.key===focusReadingKey);
   if(!selected)return '<p class="focus-empty">تظهر قراءاتك هنا بعد توليد الجدول من صفحة التقويم.</p>';
-  return '<div class="focus-tabs" role="group" aria-label="اختيار صلاة القراءة">'+choices.map(c=>`<button type="button" onclick="selectFocusReading('${c.key}')" aria-pressed="${c.key===focusReadingKey}">${esc(c.label)}</button>`).join('')+'</div>'+`<h2 class="focus-heading">قراءة ${esc(selected.label)}</h2>`+homeReadingCard(selected.slot,'قراءة '+selected.label)+(selected.slot.locked?'<p class="focus-lock">قراءة فجر الجمعة · السجدة والإنسان</p>':'')+'<p class="focus-note">اضغط اسم السورة لقراءتها من المصحف، والقلم لتغييرها. ضع <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> فقط على ما قرأته.<br>السور غير المؤكّدة تبقى متاحة للاقتراح مجددًا.</p>';
+  return '<div class="focus-tabs" role="group" aria-label="اختيار صلاة القراءة">'+choices.map(c=>`<button type="button" onclick="selectFocusReading('${c.key}')" aria-pressed="${c.key===focusReadingKey}">${esc(c.label)}</button>`).join('')+'</div>'+`<h2 class="focus-heading">قراءة ${esc(selected.label)}</h2>`+homeReadingCard(selected.slot,'قراءة '+selected.label)+(selected.slot.locked?'<p class="focus-lock">قراءة فجر الجمعة · السجدة والإنسان</p>':'')+'<p class="focus-note">افتح القراءة بالضغط على اسم السورة، وغيّرها بالقلم. ضع <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> على ما قرأته فقط. تبقى بقية السور متاحة للاقتراح.</p>';
 }
 
 function renderHome(){
@@ -1336,7 +1399,7 @@ function renderHome(){
     const slot=getReadingSlot(nxt);
     const isNextDay = nxt.dayOffset===1;
     let cTxt = nxt.remaining > 0 ? 'متبقّي على الأذان ' + fmtMin(nxt.remaining) : (nxt.remaining === 0 ? 'الآن وقت الأذان' : 'مضى على الأذان ' + fmtMin(Math.abs(nxt.remaining)));
-    npcH=`<div class="npc"><div class="npc-label">${isNextDay?'فجر الغد':'الصلاة التالية'}</div>
+    npcH=`<div class="npc">${prayerArch}<div class="npc-label">${isNextDay?'فجر الغد':'الصلاة التالية'}</div>
 <div class="npc-name">${nxt.label}</div><div class="npc-time"><bdi dir="ltr">${fmt12h(nxt.time)}</bdi></div>
 <div class="npc-cntd" id="cntdEl">${cTxt}</div>
 ${ST.city?`<div class="npc-city">${esc(ST.city)}</div>`:''}<div class="npc-city">${prayerSourceLabel(nxt.source)}</div></div>
@@ -1352,7 +1415,7 @@ ${ST.city?`<div class="npc-city">${esc(ST.city)}</div>`:''}<div class="npc-city"
     npcH=`<div class="ns-card"><div class="ns-icon"></div><p>حدّث موقعك لحساب مواقيت الغد دون اتصال.</p><button class="btn btn-main" onclick="requestGeolocation()"> تحديد موقعي</button></div>`;
   }
   const times=hasPT?`<section class="today-times"><h2>مواقيت اليوم</h2>${PORDER.map(p=>`<div class="today-times-row ${nxt?.prayer===p&&!nxt.dayOffset?'is-next':''}"><span>${PL[p]}</span><bdi dir="ltr">${fmt12h(ST.prayerTimes[p])}</bdi></div>`).join('')}</section>`:'';
-  el.innerHTML=`${bannerH}<div class="screen-heading"><div><h1>يومك في المحراب</h1><p>قراءاتك ومواقيت الصلاة، في مكان واحد.</p></div><button class="btn btn-ghost" onclick="goto('settings')">اختيارات السور</button></div><div class="daily-layout"><section class="daily-reading"><h2 class="reading-section-label">قراءات الصلاة</h2>${focusReadings(nxt)}</section><aside class="daily-prayer" aria-label="مواقيت الصلاة">${npcH}${times}</aside></div>`;
+  el.innerHTML=`${bannerH}<div class="screen-heading"><div><h1>قراءات الصلاة</h1></div><button class="btn btn-ghost" onclick="goto('settings')">اختيارات السور</button></div><div class="daily-layout"><section class="daily-reading"><h2 class="reading-section-label">قراءات الصلاة</h2>${focusReadings(nxt)}</section><aside class="daily-prayer" aria-label="مواقيت الصلاة">${npcH}${times}</aside></div>`;
   if(cntdTmr)clearInterval(cntdTmr);
   cntdTmr=null;
 
@@ -1367,18 +1430,81 @@ function cardH(sl,di,si){
   const s1=r1.n&&(r1.from!==1||r1.to!==surA(r1.n))?'الآيات '+r1.from+'–'+r1.to:'';
   const s2=r2.n&&(r2.from!==1||r2.to!==surA(r2.n))?'الآيات '+r2.from+'–'+r2.to:'';
   const saj1=r1.n&&SAJDAH.has(r1.n);const saj2=r2.n&&SAJDAH.has(r2.n);const recorded=actualRecord(ST.week[di].date,sl.prayer);const locked=sl.locked||!!recorded;
-  return`<div class="pcard"><div class="phead">
+  return`<div class="pcard" data-slot="${di}-${si}"><div class="phead">
 <div class="pnw"><div class="pname">${inf.label}</div>${recorded?'<span class="fri-badge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> قراءة مسجّلة</span>':sl.locked?'<span class="fri-badge"> جمعة</span>':''}</div>
-<div class="pactions">${!locked?`<button class="rrbtn" onclick="reroll(${di},${si})" title="تجديد">↻</button>`:''}</div></div>
+<div class="pactions">${!locked?`<button class="rrbtn" onclick="reroll(${di},${si})" title="تجديد" aria-label="تجديد قراءة ${inf.label}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10A8 8 0 1 0 19 16M20 5v5h-5"/></svg></button>`:''}</div></div>
 ${sl.notice?`<p class="sr-s" role="status" style="margin-bottom:8px">${esc(sl.notice)}</p>`:''}
 <div class="rlist">
-<div class="ritem"><div class="ritem-row"><div class="ritem-main"><div class="rlabel">الركعة الأولى</div><button type="button" class="rtext q-calendar-reading" onclick="MihrabQuran.openReading(${di},${si},'r1')" aria-label="قراءة ${esc(r1.label)} من المصحف">${esc(r1.label)}${saj1?'<span class="sajdah-badge">※ سجدة</span>':''}</button>${s1?`<div class="rsub">${s1}</div>`:''}</div>${!locked?`<button class="edit-btn" onclick="openSurPick(${di},${si},'r1')" title="تغيير" aria-label="تغيير السورة"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}</div></div>
-<div class="ritem"><div class="ritem-row"><div class="ritem-main"><div class="rlabel">الركعة الثانية</div><button type="button" class="rtext q-calendar-reading" onclick="MihrabQuran.openReading(${di},${si},'r2')" aria-label="قراءة ${esc(r2.label)} من المصحف">${esc(r2.label)}${saj2?'<span class="sajdah-badge">※ سجدة</span>':''}</button>${s2?`<div class="rsub">${s2}</div>`:''}</div>${!locked?`<button class="edit-btn" onclick="openSurPick(${di},${si},'r2')" title="تغيير" aria-label="تغيير السورة"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}</div></div></div>${readingButton(di,si)}</div>`;
+<div class="ritem"><div class="ritem-row"><div class="ritem-main"><div class="rlabel">الركعة الأولى${recorded?.r1?'<span class="reading-done" aria-label="مؤكدة"> ✓</span>':''}</div><button type="button" class="rtext q-calendar-reading${r1.n?'':' is-empty'}" onclick="${r1.n?'MihrabQuran.openReading':'openSurPick'}(${di},${si},'r1')" aria-label="${r1.n?'قراءة '+esc(r1.label)+' من المصحف':'اختر سورة'}">${esc(r1.n?r1.label:'اختر سورة')}${saj1?'<span class="sajdah-badge">※ سجدة</span>':''}</button>${s1?`<div class="rsub">${s1}</div>`:''}</div>${!sl.locked&&!recorded?.r1?`<button class="edit-btn" onclick="openSurPick(${di},${si},'r1')" title="تغيير" aria-label="تغيير السورة"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}</div></div>
+<div class="ritem"><div class="ritem-row"><div class="ritem-main"><div class="rlabel">الركعة الثانية${recorded?.r2?'<span class="reading-done" aria-label="مؤكدة"> ✓</span>':''}</div><button type="button" class="rtext q-calendar-reading${r2.n?'':' is-empty'}" onclick="${r2.n?'MihrabQuran.openReading':'openSurPick'}(${di},${si},'r2')" aria-label="${r2.n?'قراءة '+esc(r2.label)+' من المصحف':'اختر سورة'}">${esc(r2.n?r2.label:'اختر سورة')}${saj2?'<span class="sajdah-badge">※ سجدة</span>':''}</button>${s2?`<div class="rsub">${s2}</div>`:''}</div>${!sl.locked&&!recorded?.r2?`<button class="edit-btn" onclick="openSurPick(${di},${si},'r2')" title="تغيير" aria-label="تغيير السورة"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L15 5L19 9L8 20H4ZM14 6L18 10M16 4L18 2L22 6L20 8"/></svg></button>`:''}</div></div></div></div>`;
 }
 
-function scrollDayTo(di) {
-  const el = document.getElementById('daycol-'+di);
-  if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth', block:'nearest', inline:'center'});
+// Weekly Date Picker (Kavi Katiyar, 21st.dev), adapted to the existing RTL week and scroll snap.
+function weekPicker(active){
+  const labels=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  const strip=document.createElement('div');
+  strip.className='week-picker';strip.dataset.week=ST.weekStart;
+  strip.setAttribute('role','group');strip.setAttribute('aria-label','اختر يومًا من جدول القراءات');
+  for(const [di,day] of ST.week.entries()){
+    const date=new Date(day.date),button=document.createElement('button');
+    const confirmed=day.slots.reduce((sum,s)=>{
+      const log=actualRecord(day.date,s.prayer);
+      return sum+Number(!!log?.r1)+Number(!!log?.r2);
+    },0);
+    button.type='button';button.className='week-choice';button.dataset.day=String(di);
+    button.setAttribute('aria-controls','daycol-'+di);
+    button.setAttribute('aria-label',DAYS[date.getDay()]+' '+fmtDate(date)+'، قراءات مؤكدة: '+confirmed);
+    if(isToday(date))button.setAttribute('aria-current','date');
+    const label=document.createElement('span');label.textContent=labels[date.getDay()];
+    const number=document.createElement('b');number.textContent=String(date.getDate());
+    const tick=document.createElement('i');tick.setAttribute('aria-hidden','true');
+    tick.className=confirmed?'has-read':'';
+    button.append(label,number,tick);
+    button.addEventListener('click',()=>scrollDayTo(di));
+    button.addEventListener('keydown',e=>{
+      const idx={ArrowLeft:di+1,ArrowRight:di-1,Home:0,End:6}[e.key];
+      if(idx===undefined)return;
+      e.preventDefault();if(!ST.week[idx])return;
+      strip.children[idx].focus({preventScroll:true});scrollDayTo(idx,false);
+    });
+    strip.append(button);
+  }
+  setWeekDay(strip,active);
+  return strip;
+}
+function setWeekDay(strip,di){
+  if(!strip||strip.dataset.active===String(di))return;
+  strip.dataset.active=String(di);
+  for(const b of strip.children)b.setAttribute('aria-pressed',String(b.dataset.day===String(di)));
+}
+function bindWeekPicker(wrap,initial){
+  const picker=weekPicker(initial);
+  wrap.before(picker);
+  let frame;
+  const sync=()=>{
+    frame=null;
+    if(!wrap.isConnected||!wrap.clientWidth||wrap.scrollWidth<=wrap.clientWidth)return;
+    const mid=wrap.getBoundingClientRect().left+wrap.clientWidth/2;
+    const days=wrap.querySelectorAll('.day-col');
+    let best=Infinity,choice=initial;
+    days.forEach((d,i)=>{
+      const box=d.getBoundingClientRect(),distance=Math.abs(box.left+box.width/2-mid);
+      if(distance<best){best=distance;choice=i;}
+    });
+    setWeekDay(picker,choice);
+  };
+  wrap.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(sync);},{passive:true});
+  scrollDayTo(initial,false);
+}
+
+
+function scrollDayTo(di,animated=true) {
+  if(ST.week[di])setWeekDay(document.querySelector('.week-picker'),di);
+  const day=document.getElementById('daycol-'+di),strip=day?.closest('.days-scroll');
+  if(!strip||strip.scrollWidth<=strip.clientWidth)return;
+  const a=day.getBoundingClientRect(),b=strip.getBoundingClientRect();
+  const motion=animated&&!MihrabMotion.reduce.matches&&MihrabMotion.enabled();
+  strip.scrollBy({left:a.left-b.left+(a.width-b.width)/2,behavior:motion?'smooth':'instant'});
 }
 function renderCal(){
   if(ST.role==='muezzin')return renderMuezzinTimes();
@@ -1387,8 +1513,10 @@ function renderCal(){
     el.innerHTML=`<div class="screen-heading"><div><h1>جدول القراءات</h1></div></div><div class="empty"><div class="ei"></div><p>لم يتم توليد الجدول بعد</p><button class="btn btn-main" style="margin-top:12px" onclick="generateWeek()">توليد جدول الأسبوع</button></div>`;
     return;
   }
-  const scrollWrap = document.querySelector('.days-scroll');
-  const savedScroll = scrollWrap ? scrollWrap.scrollLeft : null;
+  const previous=el.querySelector('.week-picker');
+  const active=previous?.dataset.week===ST.weekStart?Number(previous.dataset.active):-1;
+  const today=ST.week.findIndex(day=>isToday(new Date(day.date)));
+  const chosen=ST.week[active]?active:Math.max(0,today);
   const s=new Date(ST.weekStart),e=new Date(s);e.setDate(e.getDate()+6);
   el.innerHTML=`<div class="screen-heading"><div><h1>جدول القراءات</h1><p>الفجر والمغرب والعشاء، على امتداد الأسبوع.</p></div></div><div class="cal-top"><div class="cal-label"> ${fmtDate(s)} — ${fmtDate(e)}</div>
 <div class="cal-top-actions">
@@ -1398,10 +1526,7 @@ function renderCal(){
 <button class="btn btn-main btn-sm" onclick="generateWeek()">↺ توليد جديد</button>
 </div></div>
 <div class="days-scroll"><div class="week-grid">${ST.week.map((day,di)=>{const dd=new Date(day.date),tod=isToday(dd);return`<div class="day-col" id="daycol-${di}"><div class="day-head ${tod?'today':''}"><button class="nav-arr" onclick="scrollDayTo(${di-1})" ${di===0?'disabled':''} aria-label="اليوم السابق"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L16 12L9 19"/></svg></button><div class="dh-content"><div class="day-name">${DAYS[dd.getDay()]}</div><div class="day-dt">${fmtDate(dd)}</div>${tod?'<div class="today-badge">اليوم</div>':''}</div><button class="nav-arr" onclick="scrollDayTo(${di+1})" ${di===6?'disabled':''} aria-label="اليوم التالي"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12L15 19"/></svg></button></div>${day.slots.map((sl,si)=>cardH(sl,di,si)).join('')}</div>`;}).join('')}</div></div>`;
-  if (savedScroll !== null) {
-    const newWrap = document.querySelector('.days-scroll');
-    if (newWrap) newWrap.scrollLeft = savedScroll;
-  }
+  bindWeekPicker(el.querySelector('.days-scroll'),chosen);
 }
 
 /* ===== SETTINGS ===== */
@@ -1412,7 +1537,7 @@ function renderSettings(){
   const ptOk=ST.prayerTimes&&Object.keys(ST.prayerTimes).length>0&&ST.prayerDate===todayStr();
   el.innerHTML=`<div class="stitle"><div class="stline rev"></div><h2> الإعدادات</h2><div class="stline"></div></div>
 <div class="ss"><div class="ss-title">خصائص فقهية</div>
-<div class="sr"><div><div class="sr-l">تثبيت فجر الجمعة</div><div class="sr-s">السجدة كاملة (ر١) والإنسان (ر٢) تلقائياً</div></div><label class="toggle"><input type="checkbox" ${ST.fridayFajrLock!==false?'checked':''} onchange="ST.fridayFajrLock=this.checked;save();toast(this.checked?' فجر الجمعة مثبّت':' فجر الجمعة عشوائي')"/><span class="tslider"></span></label></div></div>
+<div class="sr"><div><div class="sr-l">تثبيت فجر الجمعة</div><div class="sr-s">السجدة كاملة (ر١) والإنسان (ر٢) تلقائياً</div></div><label class="toggle"><input type="checkbox" ${ST.fridayFajrLock!==false?'checked':''} onchange="ST.fridayFajrLock=this.checked;scheduleReadings();save();toast(this.checked?' فجر الجمعة مثبّت':' فجر الجمعة عشوائي')"/><span class="tslider"></span></label></div></div>
 <div class="ss"><div class="ss-title">مواقيت الصلاة</div>
 <div class="sr" style="flex-direction:column;align-items:stretch;gap:9px">
 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -1479,20 +1604,7 @@ function togR(n, rakah, add){
   const p = ST.pools[curPoolTab][rakah];
   if(add && !p.includes(n)) p.push(n);
   if(!add) { const i = p.indexOf(n); if(i>-1) p.splice(i,1); }
-  // Only regenerate if a surah was REMOVED and it's currently in the schedule
-  if(!add && ST.week){
-    const sid = 's'+n;
-    ST.week.forEach((day, di) => {
-      const si = PKEYS.indexOf(curPoolTab);
-      if(si<0) return;
-      const slot = day.slots[si];
-      if(!slot || slot.locked || actualRecord(ST.week[di].date,slot.prayer)) return;
-      const affected = (rakah==='r1' && slot.r1 && slot.r1.id===sid) || (rakah==='r2' && slot.r2 && slot.r2.id===sid);
-      if(affected){
-        day.slots[si] = genSlot(curPoolTab, new Date(day.date), di, slot.r1?.id, slot.r2?.id);
-      }
-    });
-  }
+  scheduleReadings({exclude:add?null:{pr:curPoolTab,rk:rakah,id:'s'+n}});
   save(); renderSTbl();
 }
 function addMuf(){
@@ -1500,7 +1612,7 @@ function addMuf(){
     if(!ST.pools[curPoolTab].r1.includes(s.n)) ST.pools[curPoolTab].r1.push(s.n);
     if(!ST.pools[curPoolTab].r2.includes(s.n)) ST.pools[curPoolTab].r2.push(s.n);
   });
-  save();renderSTbl();toast(' أُضيف المفصل للركعتين');
+  scheduleReadings();save();renderSTbl();toast(' أُضيف المفصل للركعتين');
 }
 function clrPool(){
   if(!confirm('مسح قائمة '+PINFO[curPoolTab].label+' بالكامل؟'))return;
@@ -1515,9 +1627,14 @@ function addPsg(){
   const rakah=document.getElementById('psRk')?.value;
   const sur=SUR.find(s=>s.n===n);if(!sur)return toast(' سورة غير صحيحة');
   if(!from||!to||from<1||to<from||to>sur.a)return toast(' نطاق آيات خاطئ (1–'+sur.a+')');
-  ST.passages.push({id:Date.now(),n,sname:sur.name,from,to,prayer,rakah});save();renderPsgList();toast(' تمت إضافة المقطع');
+  ST.passages.push({id:Date.now(),n,sname:sur.name,from,to,prayer,rakah});scheduleReadings();save();renderPsgList();toast(' تمت إضافة المقطع');
 }
-function delPsg(id){ST.passages=ST.passages.filter(p=>p.id!==id);save();renderPsgList();}
+function delPsg(id){
+  const removed=ST.passages.find(p=>p.id===id);
+  ST.passages=ST.passages.filter(p=>p.id!==id);
+  if(removed)scheduleReadings({exclude:{pr:removed.prayer,rk:removed.rakah,id:'p'+id}});
+  save();renderPsgList();
+}
 function renderPsgList(){
   const el=document.getElementById('plistEl');if(!el)return;
   if(!ST.passages.length){el.innerHTML='<div class="empty" style="padding:14px"><p>لا توجد مقاطع بعد</p></div>';return;}
@@ -1525,8 +1642,29 @@ function renderPsgList(){
 }
 
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function toast(msg,dur=2600){const c=document.getElementById('tc');const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=msg;c.appendChild(el);requestAnimationFrame(()=>el.classList.add('is-visible'));setTimeout(()=>{el.classList.remove('is-visible');setTimeout(()=>el.remove(),200);},dur);}
-
+// Single status region, adapted from 21st.dev's Sonner Toast (Isaiah Bjork).
+// Repeated messages extend the same hint. A stale timeout cannot remove a newer one.
+let toastHide,toastClear,toastFrame;
+function toast(msg,duration=2200){
+  const host=document.getElementById('tc'),text=String(msg??'').trim();
+  if(!host||!text)return;
+  let hint=host.firstElementChild;
+  if(!hint){
+    hint=document.createElement('div');hint.className='toast';
+    hint.setAttribute('role','status');hint.setAttribute('aria-atomic','true');
+    host.appendChild(hint);
+  }
+  clearTimeout(toastHide);clearTimeout(toastClear);
+  if(hint.textContent!==text)hint.textContent=text;
+  if(!hint.classList.contains('is-visible')&&toastFrame==null){
+    toastFrame=requestAnimationFrame(()=>{toastFrame=null;hint.classList.add('is-visible');});
+  }
+  toastHide=setTimeout(()=>{
+    if(toastFrame!=null){cancelAnimationFrame(toastFrame);toastFrame=null;}
+    hint.classList.remove('is-visible');
+    toastClear=setTimeout(()=>hint.remove(),220);
+  },Math.min(duration,text.length<50?2300:5000));
+}
 
 /* ===== GUIDED SETUP ===== */
 function newOnboarding(){return {completed:{imam:false,muezzin:false},draft:null};}
@@ -1630,7 +1768,10 @@ function loadRoleState(s={}){
 function showRolePicker(){
  const el=document.getElementById('roleScreen');el.hidden=false;
  document.getElementById('setupScreen').hidden=true;setAppInert(true);
- document.getElementById('roleImam').focus();
+ document.getElementById('roleImam').focus({preventScroll:true});
+ el.querySelectorAll('.role-choice').forEach((row,i)=>MihrabMotion.animate(row,
+   [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],
+   {duration:200,delay:i*40,allowIdle:true}));
 }
 function chooseRole(role){
  if(!['imam','muezzin'].includes(role))return;
@@ -1640,7 +1781,6 @@ function chooseRole(role){
 }
 function applyRoleUI(){
  const mu=ST.role==='muezzin';
- document.querySelector('.brand-sub').textContent=mu?'رفيق المؤذن':'تقويم الإمام';
  const nav=document.getElementById('nav-cal');nav.querySelector('.ni-icon').textContent=mu?'':'';nav.querySelectorAll('span')[1].textContent=mu?'المواقيت':'التقويم';nav.setAttribute('aria-label',mu?'المواقيت':'التقويم');
 }
 function reminderConfig(){return {role:ST.role,coords:ST.coords,prayerDate:ST.prayerDate,prayerSource:ST.prayerSource,rawPrayerTimes:ST.rawPrayerTimes,timeOffset:ST.timeOffset,perPrayerOffset:ST.perPrayerOffset,iqamaMinutes:ST.iqamaMinutes,notifications:ST.notifications};}
@@ -1661,7 +1801,7 @@ function muTable(day=R.civil(),tracking=false){
 }
 function renderMuezzinHome(){
  ensurePrayerTimes();const next=nextMuEvent(),log=logToday(),done=PORDER.filter(p=>log[p+'-adhan']).length;
- const hero=next?`<section class="mu-hero"><div class="mu-kicker">${next.kind==='adhan'?'الأذان القادم':'الإقامة القادمة'}${next.day!==R.key(R.civil())?' · غداً':''}</div><h2>${next.label}</h2><div class="mu-count" id="muCountdown" data-at="${next.at}">${remainingLabel(next.at)}</div><div class="mu-meta">${next.kind==='adhan'?'الأذان':'الإقامة'} ${clockLabel(next.at)} · ${esc(ST.city||'موقع المسجد')}</div><div class="mu-source">${prayerSourceLabel(next.source)}</div>${next.kind==='iqama'?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="markMu('${next.prayer}-adhan',true)">${log[next.prayer+'-adhan']?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> تم تسجيل الأذان':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> سجّل أنني أذّنت'}</button>`:''}</section>`:'<section class="mu-hero"><h2>مرحباً بمؤذن المسجد</h2><p class="mu-meta">حدّد موقع المسجد ثم اضبط فواصل الإقامة.</p><button class="btn btn-main" style="margin-top:15px" onclick="goto(\'settings\')">ابدأ بضبط المسجد</button></section>';
+ const hero=next?`<section class="mu-hero">${prayerArch}<div class="mu-kicker">${next.kind==='adhan'?'الأذان القادم':'الإقامة القادمة'}${next.day!==R.key(R.civil())?' · غداً':''}</div><h2>${next.label}</h2><div class="mu-count" id="muCountdown" data-at="${next.at}">${remainingLabel(next.at)}</div><div class="mu-meta">${next.kind==='adhan'?'الأذان':'الإقامة'} ${clockLabel(next.at)} · ${esc(ST.city||'موقع المسجد')}</div><div class="mu-source">${prayerSourceLabel(next.source)}</div>${next.kind==='iqama'?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="markMu('${next.prayer}-adhan',true)">${log[next.prayer+'-adhan']?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> تم تسجيل الأذان':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> سجّل أنني أذّنت'}</button>`:''}</section>`:'<section class="mu-hero"><h2>مرحباً بمؤذن المسجد</h2><p class="mu-meta">حدّد موقع المسجد ثم اضبط فواصل الإقامة.</p><button class="btn btn-main" style="margin-top:15px" onclick="goto(\'settings\')">ابدأ بضبط المسجد</button></section>';
  document.getElementById('homeContent').innerHTML=`<div class="mu-top"><h1>${esc(ST.mosqueName||'يومك في المسجد')}</h1><span class="mu-chip">المؤذن</span></div><div class="mu-home-grid"><div>${hero}<section class="mu-panel"><h3>صلوات اليوم <span style="float:left;font-size:.85rem;color:var(--text2)"><bdi dir="ltr">${done} / 5</bdi> أذانات مسجلة</span></h3>${muTable(R.civil(),true)}</section></div><div><section class="mu-panel"><h3>الاستعداد للصلاة</h3>${[['ready','تجهيز المصلى وفتح المسجد'],['audio','التأكد من الميكروفون والصوت'],['clean','تفقد الإنارة ونظافة المكان']].map(([k,label])=>`<label class="mu-task"><input type="checkbox" ${log[k]?'checked':''} onchange="markMu('${k}',this.checked)"><span>${label}</span></label>`).join('')}<p class="mu-source">قائمة شخصية تتجدد كل يوم. التسجيل هنا لا يشغّل الأذان.</p></section><section class="mu-panel"><h3>تنبيهات الصلاة</h3><p class="mu-meta">${ST.notifications.enabled?'تنبيه الأذان'+(ST.notifications.before?'، وتذكير قبله بـ '+ST.notifications.lead+' دقائق.':'.'):'فعّل تنبيه الأذان والتذكير قبله من الإعدادات.'}</p><p class="mu-source">${notificationStatus()}</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="goto('settings')">ضبط التنبيهات</button></section>${ST.mosqueNotes?`<section class="mu-panel"><h3>ملاحظات المسجد</h3><p style="white-space:pre-wrap">${esc(ST.mosqueNotes)}</p></section>`:''}</div></div>`;
 }
 function renderMuezzinTimes(){
@@ -1806,9 +1946,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  const originalRole=applyRoleUI;
  applyRoleUI=function(){
   originalRole();
-  const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M5 5H19V21H5ZM8 2V8M16 2V8M5 11H19','M12 5C8 2 4 3 2 4V20C6 18 9 19 12 21M12 5C16 2 20 3 22 4V20C18 18 15 19 12 21M12 5V21','M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5'];
+  const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M5 5H19V21H5ZM8 2V8M16 2V8M5 11H19','M12 5C8 2 4 3 2 4V20C6 18 9 19 12 21M12 5C16 2 20 3 22 4V20C18 18 15 19 12 21M12 5V21','M9.5 4 10 1.8h4L14.5 4l2.3 1.3L19 4.7l2 3.5-1.6 1.6v4.4l1.6 1.6-2 3.5-2.2-.6-2.3 1.3-.5 2.2h-4L9.5 20l-2.3-1.3-2.2.6-2-3.5 1.6-1.6V9.8L3 8.2l2-3.5 2.2.6L9.5 4ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7'];
   document.querySelectorAll('.nav-item').forEach(el=>el.setAttribute('aria-current',el.classList.contains('active')?'page':'false'));
-  document.querySelectorAll('.ni-icon').forEach((el,i)=>el.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>');
+  document.querySelectorAll('.bottom-nav .ni-icon').forEach((el,i)=>el.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>');
  };
 
  renderSettings=function(){
@@ -1820,7 +1960,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const area=/خصائص فقهية|قوائم السور|إضافة مقاطع/.test(title)?'readings':/مواقيت|الإقامة/.test(title)?'prayer':/إشعارات/.test(title)?'alerts':'personal';groups[area].nodes.push(section);
   }
   container.replaceChildren();
-  const header=document.createElement('div');header.className='settings-hero';header.innerHTML=`<div><span class="mu-chip">${mu?'المؤذن':'الإمام'}</span><h1>إعدادات محراب</h1><p>كل خياراتك أمامك، ويمكنك تعديلها في أي وقت.</p></div><button class="btn btn-ghost" onclick="beginSetup(true)">${mu?'إعادة إعداد المسجد':'إعداد القراءات خطوة بخطوة'}</button>`;container.append(header);
+  const header=document.createElement('div');header.className='settings-hero';header.innerHTML=`<div><span class="mu-chip">${mu?'المؤذن':'الإمام'}</span><h1>إعدادات محراب</h1><p>كل خياراتك أمامك، ويمكنك تعديلها في أي وقت.</p></div><button class="btn btn-ghost" onclick="beginSetup(true)">${mu?'إعادة إعداد المسجد':'إعداد القراءات'}</button>`;container.append(header);
   const order=mu?['prayer','alerts','personal']:['readings','prayer','alerts','personal'];
   const nav=document.createElement('nav');nav.className='settings-shortcuts';nav.setAttribute('aria-label','أقسام الإعدادات');nav.innerHTML=order.filter(k=>groups[k].nodes.length).map(k=>`<a href="#settings-${k}">${groups[k].title}</a>`).join('');container.append(nav);
   const sections=document.createElement('div');sections.className='settings-sections';container.append(sections);
@@ -1840,11 +1980,27 @@ const MihrabMotion=(()=>{
  const recent=()=>input!=='keyboard'&&now()-lastInput<1500;
  document.addEventListener('pointerdown',()=>{input='pointer';lastInput=now();document.documentElement.dataset.motionInput='pointer';},{capture:true,passive:true});
  document.addEventListener('keydown',()=>{input='keyboard';lastInput=now();document.documentElement.dataset.motionInput='keyboard';},true);
- function animate(el,frames,{duration=180,easing=easeOut,allowIdle=false}={}){
-  if(!el?.animate||(!allowIdle&&!recent()))return null;
+ function animate(el,frames,{duration=180,easing=easeOut,allowIdle=false,delay=0}={}){
+  if(!el?.animate||input==='keyboard'||(!allowIdle&&!recent()))return null;
   if(reduce.matches){frames=frames.map(f=>({opacity:f.opacity??1}));duration=100;}
-  const animation=el.animate(frames,{duration,easing});active.add(animation);
+  const animation=el.animate(frames,{duration,easing,delay:reduce.matches?0:delay,fill:'backwards'});active.add(animation);
   animation.finished.then(()=>active.delete(animation),()=>active.delete(animation));return animation;
+ }
+ // Close only on the backdrop. Keep focus in a visible sheet and return it to its trigger.
+ const triggers=new WeakMap();
+ for(const [id,close] of [['surOverlay','closeSurInfo'],['surPickOverlay','closeSurPick'],['timeAdjOverlay','closeTimeAdj']]){
+  const ov=document.getElementById(id);
+  ov.addEventListener('click',e=>{if(e.target===ov)window[close]();});
+  ov.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();window[close]();return;}
+   if(e.key!=='Tab')return;
+   const items=[...ov.querySelectorAll('input,select,button,a[href]')].filter(b=>!b.disabled&&b.tabIndex>=0&&shown(b));
+   if(!items.length)return;
+   const i=items.indexOf(document.activeElement);
+   if(i<0||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){
+    e.preventDefault();items[e.shiftKey?items.length-1:0].focus();
+   }
+  });
  }
  const tracks=[
   {key:'reading',selector:'.focus-tabs',selected:'button[aria-pressed="true"]'},
@@ -1876,13 +2032,25 @@ const MihrabMotion=(()=>{
  function run(original,args,kind){
   if(depth)return original(...args);
   const before=capture(),oldPage=curPage;
+  const oldIndex=kind==='renderHome'?[...document.querySelectorAll('.focus-tabs button')].findIndex(b=>b.getAttribute('aria-pressed')==='true'):-1;
   const focused=document.activeElement,focusAction=focused?.getAttribute('onclick');let result;
   depth++;try{result=original(...args);}finally{depth--;sync(before,recent());}
   const after=capture(),changed=key=>before.get(key)?.key!==after.get(key)?.key;
   if(focused&&!focused.isConnected&&focusAction){const replacement=[...document.querySelectorAll('button[onclick]')].find(b=>shown(b)&&b.getAttribute('onclick')===focusAction);replacement?.focus({preventScroll:true});}
   if(recent()){
-   if(kind==='goto'&&oldPage!==curPage)animate(document.getElementById('pg-'+curPage),[{opacity:.6,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:180});
-   else if(kind==='renderHome'&&changed('reading')){const card=document.querySelector('#homeContent .reading-card');animate(card,[{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160});}
+   if(kind==='goto'&&oldPage!==curPage&&curPage!=='quran'){
+    const tabs=['home','cal','quran','settings'];
+    const offset=Math.sign(tabs.indexOf(oldPage)-tabs.indexOf(curPage))*12;
+    const dest=document.getElementById('pg-'+curPage);
+    const content=dest.querySelector('.pc');
+    for(const target of [dest,content])target?.getAnimations().forEach(a=>a.cancel());
+    animate(dest,[{opacity:.45},{opacity:1}]);
+    if(!reduce.matches)animate(content,[{transform:'translateX('+offset+'px)'},{transform:'translateX(0)'}]);
+   }
+   else if(kind==='renderHome'&&changed('reading')){const card=document.querySelector('#homeContent .reading-card');
+    const current=[...document.querySelectorAll('.focus-tabs button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    const offset=Math.sign(oldIndex-current)*10;
+    animate(card,[{opacity:.58,transform:'translateX('+offset+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:180});}
    else if(kind==='renderMuezzinTimes'&&changed('days'))animate(document.querySelector('#calContent .mu-panel'),[{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160});
    else if(kind==='renderSetup'&&changed('setup'))animate(document.querySelector('#setupScreen .setup-card'),[{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:200});
   }
@@ -1895,7 +2063,12 @@ const MihrabMotion=(()=>{
    const previous=document.getElementById(id),closing=previous&&closings.has(previous),panel=previous?.querySelector('.sur-panel');
    const from=closing?{opacity:getComputedStyle(previous).opacity,transform:panel?getComputedStyle(panel).transform:'none'}:null;
    if(previous)cancelExit(previous);const result=original(...args);const ov=document.getElementById(id);if(!ov||getComputedStyle(ov).display==='none')return result;
-   const sheet=ov.querySelector('.sur-panel');animate(ov,[{opacity:from?.opacity??.3},{opacity:1}],{duration:200});
+   const sheet=ov.querySelector('.sur-panel');
+   if(sheet&&id!=='actualOverlay'){
+    if(!ov.contains(document.activeElement))triggers.set(ov,document.activeElement);
+    sheet.focus({preventScroll:true});
+   }
+   animate(ov,[{opacity:from?.opacity??.3},{opacity:1}],{duration:200});
    if(sheet)animate(sheet,[{transform:from?.transform&&from.transform!=='none'?from.transform:'translateY(20px) scale(.98)'},{transform:'translateY(0) scale(1)'}],{duration:250});return result;
   };
  }
@@ -1903,7 +2076,11 @@ const MihrabMotion=(()=>{
   const original=window[name];window[name]=(...args)=>{
    const ov=document.getElementById(id);if(!ov||closings.has(ov)||getComputedStyle(ov).display==='none')return;
    const sheet=ov.querySelector('.sur-panel'),display=ov.style.display,from={opacity:getComputedStyle(ov).opacity,transform:sheet?getComputedStyle(sheet).transform:'none'};
-   const result=original(...args);if(!recent()||!ov.animate)return result;
+   const result=original(...args);
+   const trigger=triggers.get(ov);triggers.delete(ov);
+   if(trigger?.isConnected)trigger.focus({preventScroll:true});
+   else if(trigger)document.querySelector('.nav-item.active')?.focus({preventScroll:true});
+   if(!recent()||!ov.animate)return result;
    ov.style.display=display||'flex';ov.style.pointerEvents='none';ov.inert=true;
    const token={animations:[]};closings.set(ov,token);
    const fade=animate(ov,[{opacity:from.opacity},{opacity:0}],{duration:160});if(fade)token.animations.push(fade);

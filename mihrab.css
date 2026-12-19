@@ -1,0 +1,171 @@
+/* Mihrab 1.2 — carry the arch, paper colour and brass accents through both roles. */
+@media screen{
+ :root{--active-surface:color-mix(in srgb,var(--gold) 11%,var(--bg));--rule:color-mix(in srgb,var(--gold) 24%,var(--card))}
+ .hinner{min-height:80px;padding-block:16px}
+ .hdate-h,.hdate-g{display:block;line-height:1.7}
+ .hdate-h{color:var(--goldl);font-weight:600}
+ .app-header .brand-icon{display:block;width:38px;height:42px;flex:none;background:transparent}
+ .bottom-nav .nav-item.active,.motion-track.focus-tabs button[aria-pressed=true],.motion-track.pool-tabs .ptab.active,.mu-days .mu-day.active{color:var(--goldl)}
+ .bottom-nav .motion-plane,.bottom-nav .nav-item.active{background:var(--active-surface);border-radius:13px}
+ .bottom-nav.motion-track .nav-item.active{background:transparent}
+ .motion-indicator:not(.motion-plane){background:var(--gold);border-radius:2px}
+ .tc{width:min(520px,calc(100% - 32px))}
+ .tc .toast{max-width:100%;width:fit-content;line-height:1.8;font-size:13px;padding:10px 18px;border:1px solid var(--border2);border-radius:14px;color:var(--text);background:var(--card2)}
+ .btn,.role-choice,.sur-close,.pick-item,.mu-check,.time-btn,.ptab,.edit-btn,.rrbtn{border-radius:12px}
+ .btn-main{background:var(--goldl);border-color:var(--goldl);color:var(--bg)}
+ .btn-ghost{border-color:var(--border2);color:var(--text)}
+ .screen-heading h1,.mu-top h1,.settings-hero h1{font-weight:600}
+ .page:not(#pg-quran){overflow-x:clip}
+ .pc,#settingsContent{padding-top:18px}
+ .ayah-banner{
+  display:grid;position:relative;isolation:isolate;overflow:hidden;place-items:center;
+  padding:22px 6% 18px;margin:0 0 26px;text-align:center;
+  background:var(--card);border:1px solid var(--rule);border-radius:var(--r);
+ }
+ .ayah-banner::before,.ayah-banner::after{
+  content:'';display:block;position:absolute;z-index:-1;inset:auto;width:192px;height:192px;
+  background:var(--pat) center/66px 66px;opacity:.26;pointer-events:none;
+ }
+ .ayah-banner::before{left:-60px;top:-56px;mask-image:linear-gradient(to right,black 30%,transparent)}
+ .ayah-banner::after{right:-60px;bottom:-56px;mask-image:linear-gradient(to left,black 30%,transparent)}
+ .ayah-text{margin:0 auto 8px;font-size:32px;line-height:1.65;text-wrap:balance}
+ .ayah-ref{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:var(--goldl)}
+ .ayah-ref::before,.ayah-ref::after{content:'';width:36px;height:1px;background:var(--goldd);opacity:.68}
+ .screen-heading{margin-bottom:20px}
+ #homeContent .screen-heading>div p{display:none}
+ .reading-section-label,.focus-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .focus-tabs{gap:4px;margin-bottom:16px}
+ .focus-tabs button{font-weight:600;line-height:1.6;min-height:48px}
+ .focus-tabs button[aria-pressed=true],.pool-tabs .ptab.active{color:var(--goldl)}
+ .reading-card,.daily-prayer .npc,.mu-hero,.today-times,.mu-panel,.settings-section-fields>.ss,.setup-card,.role-choice{box-shadow:inset 0 0 0 1px var(--border)}
+ .reading-card{margin-bottom:12px}
+ .read-row{padding:18px 0;gap:12px}
+ .read-name{display:flex;align-items:center;gap:16px;min-height:80px}
+ .read-copy{min-width:0}
+ .read-book,.role-symbol{display:grid;place-items:center;color:var(--goldl);background:var(--active-surface);border:1px solid var(--rule);width:46px;height:54px;flex:0 0 46px;border-radius:28px 28px 10px 10px}
+ .read-book svg,.role-symbol svg{width:22px;height:22px}
+ .read-name strong{font-size:40px;line-height:1.35;text-wrap:balance}
+ .read-edit,.read-confirm{display:grid;place-items:center;border-radius:14px;width:44px;height:44px;flex:0 0 44px}
+ .read-edit{background:transparent}.read-edit svg{width:20px;height:20px}
+ .read-confirm{color:var(--text2);border-color:var(--border2)}
+ .read-confirm[aria-pressed=true],.mu-check[aria-pressed=true]{background:var(--goldl);color:var(--bg)}
+ .focus-note{font-size:13px;line-height:2}.focus-note svg{color:var(--goldl)}
+ .today-times h2,.mu-panel h3,.settings-section-head h2{color:var(--goldl)}
+ .npc,.mu-hero{isolation:isolate;position:relative;overflow:hidden}
+ .npc-label,.mu-kicker{color:var(--goldl)}
+ .npc-name,.mu-hero h2{font:400 38px/1.4 var(--saudi);margin:4px 0}
+ .npc-time{font-size:32px}.mu-count{font:600 36px/1.42 var(--ui)}
+ .prayer-arch{pointer-events:none;position:absolute;z-index:-1;left:3%;top:12px;width:min(42%,190px);height:162px;color:var(--gold);opacity:.32}
+ .mu-hero .prayer-arch{height:calc(100% - 24px)}
+ .mu-home-grid .mu-hero,.daily-prayer .npc{border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--rule)}
+ .mu-panel .mu-table th{font-weight:600}.mu-table td{font-variant-numeric:tabular-nums}
+ .mu-current td:first-child{color:var(--goldl);font-weight:600}
+ .mu-days{padding-bottom:4px}.mu-days .mu-day.active{background:var(--active-surface);border-color:var(--rule)}
+ .cal-top{align-items:center}.day-head.today{background:var(--active-surface);box-shadow:inset 0 0 0 1px var(--rule)}
+ .day-head.today .day-name,.day-head.today .today-badge,.day-head.today .nav-arr{color:var(--goldl)}
+ .day-head .day-name{font-weight:600}.day-col .pname{font-weight:600}
+ .day-col .pcard{box-shadow:inset 0 0 0 1px var(--border)}
+ .ritem-main{min-width:0}.rlist .q-calendar-reading{display:block;color:var(--goldl);font:400 26px/1.45 var(--saudi);min-height:44px;overflow-wrap:anywhere;max-width:100%}
+ .rrbtn,.edit-btn{color:var(--text2);border-color:var(--border)}
+ .rrbtn svg{width:18px;height:18px}
+ .settings-hero p,.settings-section-head p{line-height:1.9}
+ .settings-shortcuts a{font-weight:600;white-space:nowrap}
+ .settings-shortcuts{padding:0 0 8px;gap:24px}
+ .settings-section-head h2,.mu-panel h3,.today-times h2{display:flex;align-items:center;gap:10px}
+ .settings-section-head h2::before,.mu-panel h3::before,.today-times h2::before{
+   content:'';display:inline-block;width:9px;height:9px;flex:0 0 9px;border:1px solid var(--gold);transform:rotate(45deg);border-radius:2px
+ }
+ .mu-panel h3 span{margin-inline-start:auto}
+ .toggle input:checked+.tslider{background:var(--goldl);border-color:var(--goldl)}
+ .toggle input:checked+.tslider::before{background:var(--bg)}
+ .tslider{transition:background-color 160ms ease,border-color 160ms ease}
+ .tslider::before{transition:transform 180ms var(--ease-out),background-color 160ms ease}
+ .toggle input:focus-visible+.tslider{outline:2px solid var(--goldl);outline-offset:4px}
+ .ss .stbl td,.setup-table td,.setup-table th{vertical-align:middle}
+ .setup-progress li.current,.setup-progress li.done,.setup-card h2,.setup-brand strong{color:var(--goldl)}
+ .role-box .role-logo{width:64px;height:64px}.role-choice strong{color:var(--goldl)}
+ .role-choice{border:0;min-height:108px;border-radius:18px}
+ .sur-panel{outline:none}.sur-handle{background:var(--border2);width:40px}
+ .sur-close{min-height:44px}.pick-grid button.pick-item{min-height:58px}.pick-name,.pick-title{color:var(--goldl)}
+ .sur-overlay,.sur-panel{animation:none}
+ .nav-arr{transition:color 160ms ease,transform 120ms var(--ease-out)}
+}
+@media screen and (max-width:799px){
+ .pc,#settingsContent{padding:10px 16px 32px}
+ .hinner{min-height:76px;padding:12px 0}.app-header .brand-icon{width:34px;height:38px}.hdates{max-width:50%}
+ .ayah-banner{margin-bottom:20px;padding:17px 16px 14px}
+ .ayah-text{font-size:26px;line-height:1.62}.ayah-ref{font-size:11px}
+ .ayah-banner::before,.ayah-banner::after{width:142px;height:172px;background-size:52px 52px}
+ .screen-heading{gap:8px;align-items:center;margin-bottom:12px}
+ #homeContent .screen-heading h1{font-size:20px}
+ .screen-heading .btn{font-size:12px;padding:8px 12px;min-height:44px;line-height:1.5}
+ .focus-tabs{margin-bottom:14px}.focus-tabs button{font-size:14px;padding:9px 4px}
+ .reading-card{padding:2px 16px}.read-row{gap:6px;padding:12px 0}
+ .read-name{gap:12px;min-height:74px}.read-name strong{font-size:35px}
+ .read-book{width:38px;height:46px;flex-basis:38px}.read-book svg{width:19px;height:19px}
+ .focus-note{font-size:12px}.daily-layout{gap:18px}
+ .mu-count{font-size:30px}.daily-prayer .npc,.mu-hero{padding:18px}.mu-hero h2,.npc-name{font-size:32px}
+ .day-col .rlist{gap:10px}.day-col .ritem-row{flex-wrap:nowrap;align-items:center;gap:4px}
+ .day-col .ritem-main{flex:1 1 auto}.day-col .edit-btn{flex:0 0 44px;margin:0}
+ .day-col .ritem{padding:4px 0}.day-col .ritem+.ritem{padding-inline-start:10px}
+ .day-col .pcard{padding:14px 16px}.day-col .phead{margin-bottom:6px}
+ .day-head{min-height:72px;padding-block:8px}.day-head .dh-content{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:9px}
+ .day-head .dh-content .day-dt,.day-head .today-badge{margin:0!important}
+ .mu-panel{padding:18px}.mu-panel .mu-table td{padding:12px 3px}.mu-panel h3 span{font-size:12px!important}
+ .settings-hero{margin-bottom:16px}.settings-section-head{margin-bottom:14px}
+ .settings-shortcuts{gap:16px}.settings-shortcuts a{font-size:12px}
+ .bottom-nav{padding-inline:10px}.bottom-nav .nav-item{padding-inline:2px;white-space:nowrap}
+}
+@media screen and (max-width:465px){
+ .daily-prayer{grid-template-columns:1fr}.npc .prayer-arch{display:none}
+ .npc-time{font-size:27px}.mu-hero .prayer-arch{opacity:.24}
+}
+@media screen and (max-width:370px){
+ .read-book{display:none}.daily-reading .read-name strong{font-size:31px}
+ .hinner{gap:4px}.brand{gap:8px}.bottom-nav .nav-item{font-size:11px}
+ .focus-tabs button{font-size:13px}.mu-panel{padding:14px}
+ .day-col .ritem-row{flex-wrap:wrap}.day-col .ritem-main{flex-basis:100%}
+ .mu-table th,.mu-table td,.mu-panel .mu-table th{padding-inline:2px;font-size:11px}
+ .mu-panel .mu-check{width:46px}.screen-heading h1{font-size:19px}
+}
+@media(hover:hover) and (pointer:fine){
+ .read-name:hover .read-book,.read-edit:hover,.day-col .edit-btn:hover,.role-choice:hover{background:var(--card2);color:var(--goldl)}
+ .q-calendar-reading:hover{color:var(--text)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion-input=keyboard]) .read-book{transition:transform 160ms var(--ease-out)}
+ .read-name:active .read-book{transform:scale(.95)}
+}
+@media(prefers-reduced-motion:reduce){
+ .tslider::before{transition:none!important}
+}
+
+/* Compact weekly picker and single status message, using Mihrab's type and motion tokens. */
+.week-picker{display:none}
+@media screen and (max-width:799px){
+ .week-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 0 12px;padding:8px 2px 5px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
+ .week-choice{display:grid;justify-items:center;align-items:center;gap:3px;padding:2px 0;width:100%;min-width:0;min-height:68px;border:0;background:transparent;color:var(--text2);font:500 clamp(10px,2.9vw,12px)/1.65 var(--ui);cursor:pointer;border-radius:14px}
+ .week-choice b{display:grid;place-items:center;width:min(100%,34px);aspect-ratio:1;line-height:1;border-radius:50%;font-size:14px;letter-spacing:0;font-variant-numeric:tabular-nums;transition:background-color 160ms ease,color 160ms ease}
+ .week-choice[aria-current=date] b{box-shadow:inset 0 0 0 1px var(--gold)}
+ .week-choice[aria-pressed=true]{color:var(--goldl)}
+ .week-choice[aria-pressed=true] b{background:var(--goldl);color:var(--bg)}
+ .week-choice i{width:5px;height:5px;border-radius:50%}
+ .week-choice i.has-read{background:var(--gold)}
+ .week-choice:focus-visible{outline-offset:-2px}
+ #calContent .cal-top{margin-bottom:12px}
+ #calContent .day-head{padding:0 4px;min-height:44px;box-shadow:none;background:transparent}
+ #calContent .day-head .day-name{color:var(--goldl)}
+ #calContent .days-scroll{scroll-snap-type:x mandatory}
+ #calContent .week-grid{display:flex;justify-content:flex-start}
+ #calContent .day-col{flex:0 0 100%;min-width:0;scroll-snap-align:center}
+}
+@media screen{
+ .tc{width:min(390px,calc(100% - 36px));align-items:center}
+ .tc .toast{display:flex;align-items:center;gap:9px;border-radius:18px;font:500 12px/1.65 var(--ui);padding:9px 15px;background:var(--card);color:var(--text);border-color:var(--rule);box-shadow:0 4px 14px color-mix(in srgb,var(--bg) 40%,transparent);text-align:start;transform:translateY(7px);opacity:0;transition:opacity 180ms var(--ease-out),transform 200ms var(--ease-out)}
+ .tc .toast::before{content:'';width:6px;height:6px;flex:none;background:var(--goldl);border-radius:2px;transform:rotate(45deg)}
+ .tc .toast.is-visible{opacity:1;transform:translateY(0)}
+ .rlabel .reading-done{font-family:var(--ui);color:var(--goldl)}
+ .read-name.is-empty strong,.q-calendar-reading.is-empty{font:600 15px/2 var(--ui);color:var(--goldl)}
+}
+@media(prefers-reduced-motion:reduce){.tc .toast{transform:none!important;transition:opacity 100ms ease!important}}
+@media print{.week-picker,.tc{display:none!important}}

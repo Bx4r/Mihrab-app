@@ -69,8 +69,8 @@ const MihrabQuran = (() => {
   }
   function initPage() {
     const host=$('qLibraryContent');if(host.children.length)return;
-    const header=node('div','q-heading');const title=node('div');title.append(node('span','q-eyebrow','مصحفك في محراب'),node('h1','','القرآن الكريم'),node('p','','١١٤ سورة · بالرسم العثماني'));
-    const toggle=button('','q-icon-button',()=>toggleSearch());toggle.id='qSearchToggle';toggle.innerHTML=searchIcon;toggle.setAttribute('aria-label','البحث عن سورة أو آية');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','qSearchForm');header.append(title,toggle);
+    const header=node('div','q-heading');const title=node('div');title.append(node('h1','','فهرس السور'),node('p','','١١٤ سورة · ٦٠٤ صفحات'));
+    const toggle=button('','q-icon-button',()=>toggleSearch());toggle.id='qSearchToggle';toggle.innerHTML=searchIcon;toggle.setAttribute('aria-label','البحث عن سورة أو آية');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','qSearchForm');header.append(title);library.querySelector('.q-library-top').append(toggle);
     const form=node('form','q-search');form.id='qSearchForm';form.hidden=true;form.setAttribute('role','search');
     const label=node('label','sr-only','ابحث باسم السورة أو نص الآية');label.htmlFor='qSearchInput';
     const input=node('input');input.id='qSearchInput';input.type='search';input.placeholder='اسم سورة أو كلمات من آية';input.autocomplete='off';input.spellcheck=false;input.enterKeyHint='search';
@@ -81,12 +81,12 @@ const MihrabQuran = (() => {
   }
   function toggleSearch(force) {
     searchOpen=typeof force==='boolean'?force:!searchOpen;$('qSearchForm').hidden=!searchOpen;$('qSearchToggle').setAttribute('aria-expanded',String(searchOpen));
-    if(searchOpen){$('qSearchInput').focus();loadSearch().catch(()=>{});}else{query='';$('qSearchInput').value='';limit=40;searchRun++;clearTimeout(searchTimer);showResults();$('qSearchToggle').focus();}
+    library.scrollTop=0;if(searchOpen){$('qSearchInput').focus();loadSearch().catch(()=>{});}else{query='';$('qSearchInput').value='';limit=40;searchRun++;clearTimeout(searchTimer);showResults();$('qSearchToggle').focus();}
   }
   async function render() {await MushafReader.mount($('quranContent'));}
   async function showResults() {
     const run=++searchRun, results=$('qResults'), count=$('qResultCount'), q=normalize(query);
-    count.textContent='جارٍ تحميل المصحف…';
+    if(!data)count.textContent='جارٍ تحميل المصحف…';
     try {
       const surahs=await load();if(run!==searchRun)return;
       let matched=surahs, verses=[];
@@ -99,7 +99,7 @@ const MihrabQuran = (() => {
         if(verses.length)await loadFont();if(run!==searchRun)return;
       }
       results.replaceChildren();results.className=q?'q-results':'q-index';
-      count.textContent=q?`${digits(matched.length)} سورة · ${digits(verses.length)} آية تطابق البحث`:'اختر سورة للقراءة';
+      count.textContent=q?`${digits(matched.length)} سورة · ${digits(verses.length)} آية تطابق البحث`:'';count.hidden=!q;
       if(matched.length){
         const grid=node('div','q-surah-grid');
         for(const s of matched){
@@ -118,17 +118,19 @@ const MihrabQuran = (() => {
         if(verses.length>limit)results.append(button('عرض المزيد من الآيات','btn btn-outline q-more',()=>{limit+=40;showResults();}));
       }
       if(!matched.length&&!verses.length)results.append(node('p','q-empty','لم نجد نتيجة. جرّب اسم سورة أو كلمات أقل من الآية، ويمكنك البحث مثل ٢:٢٥٥.'));
-    }catch(e){if(run!==searchRun)return;count.textContent='المصحف غير متاح الآن';errorBox(results,showResults);}
+    }catch(e){if(run!==searchRun)return;count.hidden=false;count.textContent='المصحف غير متاح الآن';errorBox(results,showResults);}
   }
   function ensureLibrary() {
     if(library)return;
     library=node('dialog','q-library-dialog');library.id='qLibraryDialog';library.setAttribute('aria-label','فهرس القرآن والبحث');
-    const back=button('العودة للمصحف','btn btn-ghost q-library-back',closeLibrary);back.id='qLibraryBack';
+    const top=node('div','q-library-top');
+    const back=button('','btn btn-ghost q-library-back',()=>closeLibrary());back.id='qLibraryBack';
+    back.innerHTML=icon('M4 12h16m-7-7 7 7-7 7');back.append('العودة للمصحف');top.append(back);
     const host=node('div');host.id='qLibraryContent';
     const offline=node('section','q-offline');offline.append(node('h2','','المصحف دون إنترنت'),node('p','','تُحفظ الصفحات التي تفتحها تلقائيًا. نزّل جميع الصفحات لتقرأ المصحف كاملًا دون اتصال.'));
     const status=node('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const download=button('تنزيل المصحف كاملًا دون إنترنت','btn btn-outline',()=>MushafReader.download(download,status));download.id='qDownloadMushaf';offline.append(download,status);
-    library.append(back,host,offline);document.body.append(library);
+    library.append(top,host,offline);document.body.append(library);
     library.addEventListener('cancel',e=>{e.preventDefault();closeLibrary();});
     window.addEventListener('popstate',()=>{libraryClosing=false;if(library.open&&!history.state?.mihrabQuranLibrary)closeLibrary(false);});
     initPage();
@@ -139,9 +141,12 @@ const MihrabQuran = (() => {
     ensureLibrary();libraryView=view;libraryFocus=document.activeElement;library.showModal();history.pushState({...history.state,mihrabQuranLibrary:true},'');
     searchOpen=withSearch;$('qSearchForm').hidden=!searchOpen;$('qSearchToggle').setAttribute('aria-expanded',String(searchOpen));
     if(!withSearch){query='';$('qSearchInput').value='';limit=40;}
-    await showResults();if(!library.open)return;if(withSearch)$('qSearchInput').focus();else $('qLibraryBack').focus();
+    library.scrollTop=0;
+    if(withSearch){$('qSearchInput').focus({preventScroll:true});loadSearch().catch(()=>{});}
+    else $('qLibraryBack').focus({preventScroll:true});
+    await showResults();
   }
-  function closeLibrary(pop=true){if(!library?.open)return;library.close();libraryFocus?.focus({preventScroll:true});if(pop&&history.state?.mihrabQuranLibrary){libraryClosing=true;history.back();}}
+  function closeLibrary(pop=true){if(!library?.open)return;clearTimeout(searchTimer);searchRun++;library.close();libraryFocus?.focus({preventScroll:true});if(pop&&history.state?.mihrabQuranLibrary){libraryClosing=true;history.back();}}
   async function choose(n,ayah){const view=libraryView;closeLibrary();await MushafReader.goToAyah(view,n,ayah);}
   async function pageText(refs){const d=await load();return refs.map(([s,a])=>d[s-1].verses[a-1].text+' ('+digits(a)+')').join(' ');}
   function open(n,from,to,focus){return MushafReader.open(n,from,to,focus);}

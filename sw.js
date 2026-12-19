@@ -1,6 +1,6 @@
 importScripts('./reminders.js','./notify-store.js');
-const CV = 'mihrab-v22-passage-picker';
-const STATIC = ['./mushaf.js','./mushaf.css','./quran/pages.json','./quran/pages-v1/001.bin','./licenses/mushaf-pages.txt','./quran.js','./quran.css','./quran/uthmani.xml','./quran/search.xml','./quran/hafs.woff2','./quran/source.json','./licenses/quran-source.txt','./', './index.html', './manifest.json', './icon.svg','./icon-192.png','./icon-512.png','./reminders.js','./notify-store.js','./push-config.json','./fonts.css',"./fonts/font-0.ttf","./fonts/font-1.ttf","./fonts/font-2.ttf","./fonts/font-3.ttf","./fonts/font-4.ttf","./fonts/font-5.ttf"];
+const CV = 'mihrab-v25-confirmed-week';
+const STATIC = ['./mihrab.css','./mushaf.js','./mushaf.css','./quran/pages.json','./quran/pages-v1/001.bin','./licenses/mushaf-pages.txt','./quran.js','./quran.css','./quran/uthmani.xml','./quran/search.xml','./quran/hafs.woff2','./quran/source.json','./licenses/quran-source.txt','./', './index.html', './manifest.json', './icon.svg','./icon-192.png','./icon-512.png','./reminders.js','./notify-store.js','./push-config.json','./fonts.css',"./fonts/font-0.ttf","./fonts/font-1.ttf","./fonts/font-2.ttf","./fonts/font-3.ttf","./fonts/font-4.ttf","./fonts/font-5.ttf"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CV).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));
 });

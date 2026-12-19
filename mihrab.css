@@ -136,9 +136,8 @@
  html:not([data-motion-input=keyboard]) .read-book{transition:transform 160ms var(--ease-out)}
  .read-name:active .read-book{transform:scale(.95)}
 }
-@media(prefers-reduced-motion:reduce){
- .tslider::before{transition:none!important}
-}
+html[data-motion-mode=quiet] .tslider::before{transition:none!important}
+
 
 /* Compact weekly picker and single status message, using Mihrab's type and motion tokens. */
 .week-picker{display:none}
@@ -167,7 +166,7 @@
  .rlabel .reading-done{font-family:var(--ui);color:var(--goldl)}
  .read-name.is-empty strong,.q-calendar-reading.is-empty{font:600 15px/2 var(--ui);color:var(--goldl)}
 }
-@media(prefers-reduced-motion:reduce){.tc .toast{transform:none!important;transition:opacity 100ms ease!important}}
+html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opacity 100ms ease!important}
 @media print{.week-picker,.tc{display:none!important}}
 
 @media screen{
@@ -362,6 +361,68 @@
  #homeContent.vision .surah strong{font-size:24px}
  .scene-active .hdate-h{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){#homeContent.vision *,#homeContent.vision *:before,.week-picker:before{animation:none!important;transition:none!important}}
+html[data-motion-mode=quiet] #homeContent.vision *,html[data-motion-mode=quiet] #homeContent.vision *:before,html[data-motion-mode=quiet] .week-picker:before{animation:none!important;transition:none!important}
 
 }
+
+/* Notices stay anchored under the date. Only a newer release is dismissible. */
+@media screen{
+#noticeRail{position:fixed;z-index:650;width:min(330px,calc(100vw - 24px));left:var(--notice-left,16px);top:max(calc(env(safe-area-inset-top,0px) + 9px),var(--notice-top,68px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#noticeRail #tc{position:static;inset:auto;width:100%;transform:none;align-items:flex-end;pointer-events:none}
+#tc .toast{font-size:13px;line-height:1.6;text-align:start;background:#20292d;color:var(--text);border:1px solid #d2b77e45;border-radius:15px;padding:11px 15px;box-shadow:0 8px 26px #0005;transform:translate3d(0,-8px,0);opacity:0;transition:transform .28s var(--ease-out),opacity .2s ease}
+#tc .toast.is-visible{opacity:1;transform:translate3d(0,0,0)}
+#upgrade{display:flex;align-items:center;gap:6px;max-width:100%;border-radius:16px;border:1px solid #d2b77e6b;padding:5px 11px 5px 3px;background:linear-gradient(105deg,#192124,#2a302d);box-shadow:0 6px 22px #0005;color:var(--goldl);transform:translateY(-9px);opacity:0;transition:opacity .2s ease,transform .29s var(--ease-out)}
+#upgrade[hidden],#roleScreen:not([hidden])~#noticeRail #upgrade,#setupScreen:not([hidden])~#noticeRail #upgrade{display:none}
+#upgrade.visible{transform:none;opacity:1;pointer-events:auto}
+#upgrade a{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;min-height:44px;font:600 13px var(--ui)}
+#upgrade a bdi{font-size:12px;font-weight:400;color:var(--goldl)}
+#upgrade a strong{display:inline-flex;align-items:center;gap:5px;font:700 13px var(--ui);padding:5px 10px;border-radius:11px;background:var(--goldl);color:var(--bg)}
+#upgrade button{color:var(--text2);background:transparent;display:grid;place-items:center;width:42px;min-height:44px;border:0;cursor:pointer}
+#upgrade svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#upgrade button:hover{color:var(--light,#fff)}
+#motionMode{font:600 14px var(--ui);border:1px solid var(--border2);background:var(--bg);color:var(--goldl);border-radius:12px;min-height:44px;padding-inline:12px;max-width:54%}
+#passageBlock{scroll-margin-top:15px}
+#passageBlock .passageModes{margin:14px 12px 0}
+#passageBlock .passageIntro,#passageBlock h3{padding-inline:15px}
+#passageBlock .prayerModes{margin-inline:12px}
+#passageBlock .catalogRow,#passageBlock .catalogHead{padding-inline:14px}
+#passageBlock .catalogRow:focus-within{box-shadow:inset 3px 0 var(--gold)}
+#passageBlock input:focus-visible,#motionMode:focus-visible{outline:2px solid var(--goldl);outline-offset:3px}
+#passageBlock [hidden]{display:none!important}
+.segment{display:flex;gap:5px;padding:4px;background:var(--bg);border-radius:14px;border:1px solid var(--border)}
+.segment button{flex:1;position:relative;font:600 14px/1.6 var(--ui);min-height:42px;border:0;border-radius:10px;color:var(--text2);cursor:pointer;background:none;transition:background .18s ease,color .18s ease}
+.segment button[aria-pressed=true]{background:var(--goldl);color:var(--bg)}
+.prayerModes button[aria-pressed=true]{background:var(--active-surface);color:var(--goldl);box-shadow:inset 0 0 0 1px var(--rule)}
+.passageIntro{margin:12px 0 16px;font:400 13px/1.9 var(--ui);color:var(--text2)}
+.catalogHead,.catalogRow{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,clamp(56px,15%,96px));align-items:center;column-gap:6px;padding:10px 8px}
+.catalogHead{font:600 13px var(--ui);color:var(--goldl);margin-top:9px}
+.catalogHead span:not(:first-child){text-align:center}
+#catalogRows{max-height:min(420px,56svh);overflow:auto;border:1px solid var(--border);border-radius:15px;background:var(--bg);scrollbar-color:var(--goldd) transparent}
+.catalogRow+.catalogRow{border-top:1px solid var(--border)}
+.catalogRow:has(input:checked){background:var(--active-surface)}
+.catalogRow .ptog{display:grid;place-items:center;min-height:46px}
+.catalogRow input{width:21px;height:21px;accent-color:var(--goldl)}
+.catalogName{font:700 24px/1.5 var(--saudi);padding-left:8px}
+.catalogRow bdi,.quickKnown bdi{font:600 14px var(--ui);color:var(--goldl)}
+.catalogRow details{font:400 12px/1.9 var(--ui);color:var(--text2)}
+.catalogRow summary,.quickKnown summary{cursor:pointer}
+.catalogRow a{display:inline-block;color:var(--goldl);padding:5px 0;margin-left:14px;text-underline-offset:4px}
+#passageBlock h3{font:600 15px var(--ui);margin:19px 0 10px}
+#passageBlock .pitem .btn{min-height:38px;padding:5px 10px}
+#customPassage{padding-top:16px}
+.quickKnown{margin-top:8px;padding:11px 13px;background:var(--active-surface);border:1px solid var(--rule);border-radius:14px;font:600 14px var(--ui);color:var(--goldl)}
+.quickKnown .pick-passages{margin-top:10px}
+.quickKnown button{justify-content:space-between}
+@media(max-width:959px){
+ #tc .toast{max-width:100%;padding:9px 12px}
+ html.has-update #noticeRail #tc .toast{font-size:12px;padding:6px 10px}
+ html.has-update #homeContent.vision #hero{padding-top:60px;height:calc(clamp(360px,48svh,448px) + var(--top) + 60px)}
+ html.has-update #homeContent.vision #skyText{top:calc(60px + 20% + var(--top)*.62)}
+ html.has-update body:not(.scene-active) .page.active:not(#pg-quran){padding-top:62px}
+ html.has-update #homeContent.vision #horizon{top:60px;mask-image:linear-gradient(transparent,#000 10%)}
+}
+@media(max-width:490px){.segment button{font-size:13px}.catalogHead,.catalogRow{grid-template-columns:minmax(0,1fr) 47px 47px;column-gap:2px;padding:9px 8px}.catalogHead{font-size:12px}.catalogName{font-size:22px;padding-left:5px}.catalogRow bdi{font-size:12px}}
+html[data-motion-mode="quiet"] :is(.vision,.bottom-nav,.week-picker,.segment) *,html[data-motion-mode="quiet"] .week-picker:before{transition:none!important;animation:none!important}
+html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrade{transition:opacity .1s ease;transform:none}
+}
+@media print{#noticeRail{display:none!important}}

@@ -539,6 +539,31 @@ const MihrabUI=(()=>{
   toast(reduce.matches?'تم تقليل الحركة':'حركات محراب مفعّلة')
  }
  const repo='Bx4r/Mihrab-app',pattern=/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
+ function addWebInstall(){
+  if(window.__mihrabInstalledVersion||window.__mihrabNativeReady||location.hostname==='mihrab.local')return;
+  const hint=navigator.userAgentData?.platform||'',ua=navigator.userAgent||'';
+  const android=/^android$/i.test(hint)||/\bAndroid\b/i.test(ua);
+  const windows=/^windows$/i.test(hint)||(!hint&&(/\bWindows NT\b/i.test(ua)||/^Win(32|64)$/i.test(navigator.platform)));
+  if((!android&&!windows)||/Windows Phone|iPhone|iPad|iPod/i.test(ua))return;
+  const file=android?'Mihrab.apk':'Mihrab.exe';
+  const link=document.createElement('a');
+  link.className='installMihrab';
+  link.href='https://github.com/'+repo+'/releases/latest/download/'+file;
+  link.rel='noreferrer';
+  link.title=android?'تحميل محراب لأندرويد (APK)':'تحميل محراب لويندوز (EXE)';
+  link.setAttribute('aria-label','تثبيت التطبيق · '+link.title);
+  link.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>تثبيت<span class="installLong"> التطبيق</span></span>';
+  for(const host of document.querySelectorAll('.role-box,.hinner')){
+   const button=link.cloneNode(true);
+   button.addEventListener('click',event=>{
+    if(navigator.onLine===false){
+     event.preventDefault();
+     toast('اتصل بالإنترنت لتحميل محراب');
+    }
+   });
+   host.appendChild(button);
+  }
+ }
  function native(){
   if(!window.__mihrabNativeReady||!pattern.test(window.__mihrabInstalledVersion||''))return null;
   if(typeof window.MihrabNative?.call==='function')return 'Mihrab.apk';
@@ -613,6 +638,7 @@ const MihrabUI=(()=>{
   }finally{clearTimeout(timeout);pending=false;requested=false}
  }
  window.addEventListener('DOMContentLoaded',()=>{
+  addWebInstall();
   if(!native())return;
   check();
   window.addEventListener('online',()=>{last=0;check()});

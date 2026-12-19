@@ -39,7 +39,7 @@ const MihrabQuran = (() => {
           return Object.freeze({n:j+1,text});
         });
         if(verses.length!==expected.a)throw Error('Invalid ayah count');
-        return Object.freeze({n:number,name:s.getAttribute('name'),verses:Object.freeze(verses),bismillah:s.firstElementChild.getAttribute('bismillah')||''});
+        return Object.freeze({n:number,name:number===78?'النبأ':s.getAttribute('name'),verses:Object.freeze(verses),bismillah:s.firstElementChild.getAttribute('bismillah')||''});
       });
       if(surahs.length!==114||surahs.reduce((n,s)=>n+s.verses.length,0)!==6236)throw Error('Incomplete Quran');
       return Object.freeze(surahs);

@@ -138,11 +138,25 @@ const MushafReader = (() => {
     // Quranic text, verse ornaments and recitation signs inside the column stay intact.
     const outer=svg.querySelector('#md-page-outer');if(outer)outer.style.display='none';
     const ink=svg.querySelector('#md-page-inner').getBBox(),all=svg.querySelector('#md-page').getBBox();
-    // Center the actual Quran column, removing unequal printing margins without moving any glyph.
+    // Keep the original page scale and the position of the surah heading.
     const cx=ink.x+ink.width/2,cy=ink.y+ink.height/2;
     const halfW=Math.max(cx-all.x,all.x+all.width-cx)+3,halfH=Math.max(cy-all.y,all.y+all.height-cy)+4;
     view.art={width:halfW*2,height:halfH*2};
     svg.setAttribute('viewBox',[cx-halfW,cy-halfH,view.art.width,view.art.height].join(' '));fit(view);
+    // The two opening sheets have a large printed gap between the heading and
+    // the seven reading lines. Center those lines together on desktop only.
+    if(!view.range && (view.page===1 || view.page===2)){
+      const mobile=window.MihrabNative || navigator.userAgentData?.mobile ||
+        /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+      if(mobile || !(window.chrome?.webview || /^Win/.test(navigator.platform) || matchMedia('(hover:hover) and (pointer:fine)').matches))return;
+      const lines=[...svg.querySelectorAll('#md-page-inner > :is([data-type="bismillah"],[data-type="text"])')];
+      if(!lines.length)return;
+      const boxes=lines.map(line=>line.getBBox());
+      const top=Math.min(...boxes.map(b=>b.y)),bottom=Math.max(...boxes.map(b=>b.y+b.height));
+      const dy=cy-(top+bottom)/2;
+      for(const line of lines)line.setAttribute('transform','translate(0 '+dy+')');
+    }
   }
   function createView(host,isMain){
     const root=el('section','mushaf-reader');root.setAttribute('aria-label','القرآن الكريم');

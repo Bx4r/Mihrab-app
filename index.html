@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="theme-color" content="#101416"/>
-<title>محراب – الإمام والمؤذن</title>
+<title>محراب</title>
 <link rel="manifest" href="./manifest.json"/>
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -545,12 +545,12 @@ const MihrabUI=(()=>{
   const android=/^android$/i.test(hint)||/\bAndroid\b/i.test(ua);
   const windows=/^windows$/i.test(hint)||(!hint&&(/\bWindows NT\b/i.test(ua)||/^Win(32|64)$/i.test(navigator.platform)));
   if((!android&&!windows)||/Windows Phone|iPhone|iPad|iPod/i.test(ua))return;
-  const file=android?'Mihrab.apk':'Mihrab.exe';
+  const file=android?'Mihrab.apk':'Mihrab-Setup.exe';
   const link=document.createElement('a');
   link.className='installMihrab';
   link.href='https://github.com/'+repo+'/releases/latest/download/'+file;
   link.rel='noreferrer';
-  link.title=android?'تحميل محراب لأندرويد (APK)':'تحميل محراب لويندوز (EXE)';
+  link.title=android?'تحميل محراب لأندرويد (APK)':'تحميل برنامج تثبيت محراب لويندوز';
   link.setAttribute('aria-label','تثبيت التطبيق · '+link.title);
   link.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>تثبيت<span class="installLong"> التطبيق</span></span>';
   for(const host of document.querySelectorAll('.role-box,.hinner')){

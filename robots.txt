@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mihrab-app.pages.dev/sitemap.xml

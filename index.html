@@ -9,7 +9,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="theme-color" content="#101416"/>
 <title>محراب | تقويم قراءة الصلوات وترتيب السور والآيات</title>
-<meta name="description" content="محراب يساعد الإمام على ترتيب قراءات الصلوات واختيار السورة والآيات لكل صلاة، مع تقويم واضح وفتح القراءات بدون اتصال بالإنترنت."/>
+<meta name="description" content="تطبيق محراب عونك على خدمة المسجد: يساعد الأئمة في تنظيم قراءات الصلوات وترتيب السور والآيات، ويساعد المؤذنين في ضبط مواقيت الأذان والإقامة والتنبيهات بدون الحاجة لحساب."/>
+<link rel="canonical" href="https://mihrab-app.pages.dev/"/>
+<meta property="og:title" content="محراب | تقويم قراءة الصلوات وترتيب السور والآيات"/>
+<meta property="og:description" content="تطبيق محراب عونك على خدمة المسجد: يساعد الأئمة في تنظيم قراءات الصلوات وترتيب السور والآيات، ويساعد المؤذنين في ضبط مواقيت الأذان والإقامة والتنبيهات بدون الحاجة لحساب."/>
+<meta property="og:url" content="https://mihrab-app.pages.dev/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="ar_SA"/>
+<meta property="og:image" content="https://mihrab-app.pages.dev/icon-512.png"/>
 <link rel="manifest" href="./manifest.json"/>
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
@@ -409,9 +416,10 @@ html[data-motion-mode=quiet] button,html[data-motion-mode=quiet] [role=button],h
 <link rel="stylesheet" href="./mushaf.css"/>
 </head>
 <body>
+<noscript><section lang="ar" dir="rtl"><h1>محراب | تقويم قراءة الصلوات</h1><p>ينظّم الإمام السور والآيات في جدول أسبوعي، ويضبط المؤذن أوقات الأذان والإقامة. لا تحتاج إلى حساب. فعّل جافاسكربت لاستخدام التطبيق.</p></section></noscript>
 <section id="setupScreen" class="setup-screen" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden></section>
 <section id="roleScreen" class="role-screen" aria-labelledby="roleTitle" role="dialog" aria-modal="true" hidden>
- <div class="role-box"><img class="role-logo" src="./icon.svg" alt="شعار محراب"><div class="mu-kicker">محراب · عونك على خدمة المسجد</div><h1 class="role-title" id="roleTitle">كيف نرافقك في محراب؟</h1><p class="role-intro">اختر دورك لنجهّز لك الأدوات التي تحتاجها.</p>
+ <div class="role-box"><img class="role-logo" src="./icon.svg" alt="شعار محراب"><div class="mu-kicker">محراب · عونك على خدمة المسجد</div><h1 class="role-title" id="roleTitle">كيف نرافقك في محراب؟</h1><p class="role-intro">رتّب قراءات الصلوات واختر السور والآيات كإمام، أو اضبط مواقيت الأذان والإقامة والتنبيهات كمؤذن. اختر دورك للبدء.</p>
  <button id="roleImam" class="role-choice" onclick="chooseRole('imam')"><span class="role-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C8 2 4 3 2 4V20C6 18 9 19 12 21M12 5C16 2 20 3 22 4V20C18 18 15 19 12 21M12 5V21"/></svg></span><span><strong>أنا إمام</strong><small>قراءات منظمة، وجدول أسبوعي، وتذكير بالصلاة.</small></span></button>
  <button class="role-choice" onclick="chooseRole('muezzin')"><span class="role-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8A6 6 0 0 1 18 8V14L21 18H3L6 14ZM10 21H14"/></svg></span><span><strong>أنا مؤذن</strong><small>مواقيت الأذان والإقامة، والتنبيهات، وتجهيز المسجد.</small></span></button>
  <p class="role-note">يمكنك تغيير الدور في أي وقت من الإعدادات.<br>لا تحتاج حساباً، وبياناتك تبقى محفوظة على جهازك.</p></div>

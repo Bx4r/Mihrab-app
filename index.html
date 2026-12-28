@@ -533,6 +533,11 @@ const MihrabUI=(()=>{
  const system=matchMedia('(prefers-reduced-motion: reduce)');
  const desktop=matchMedia('(pointer:fine), (min-width:960px)');
  let mode=read('mihrab-motion');
+ let viewPosition=read('mihrab-view-position')==='1';
+ function setViewPosition(enabled){
+  viewPosition=enabled;
+  store('mihrab-view-position',enabled?'1':'0');
+ }
  if(!['full','system','quiet'].includes(mode))mode=desktop.matches?'full':'system';
  const listeners=new Set();
  const reduce={get matches(){return mode==='quiet'||(mode==='system'&&system.matches)},addEventListener(type,fn){if(type==='change')listeners.add(fn)}};
@@ -586,7 +591,12 @@ const MihrabUI=(()=>{
   return false
  }
  function settings(){
-  return `<div class="sr"><label for="motionMode" class="sr-l">حركة الواجهة</label><select id="motionMode" onchange="MihrabUI.setMode(this.value)">${[['full','مفعّلة'],['system','حسب الجهاز'],['quiet','مخفّفة']].map(([v,label])=>`<option value="${v}" ${mode===v?'selected':''}>${label}</option>`).join('')}</select></div>`+(native()?`<div class="sr"><span>محراب <bdi>${window.__mihrabInstalledVersion}</bdi></span><button class="btn btn-ghost btn-sm" type="button" onclick="MihrabUI.check(true)">التحقق من التحديثات</button></div>`:'')
+  const positionOption=`<label class="sr mushaf-position-option">
+   <span><span class="sr-l" id="viewPositionTitle">مؤشر موضع العرض</span>
+    <span class="sr-s" id="viewPositionNote">خط رفيع يبيّن موضعك في المصحف أو المقطع، ويختفي إذا ظهر المقطع كاملًا.</span></span>
+   <span class="toggle"><input type="checkbox" role="switch" id="viewPosition" aria-labelledby="viewPositionTitle" aria-describedby="viewPositionNote" ${viewPosition?'checked':''} onchange="MihrabUI.setViewPosition(this.checked)"><span class="tslider"></span></span>
+  </label>`;
+  return `<div class="sr"><label for="motionMode" class="sr-l">حركة الواجهة</label><select id="motionMode" onchange="MihrabUI.setMode(this.value)">${[['full','مفعّلة'],['system','حسب الجهاز'],['quiet','مخفّفة']].map(([v,label])=>`<option value="${v}" ${mode===v?'selected':''}>${label}</option>`).join('')}</select></div>`+positionOption+(native()?`<div class="sr"><span>محراب <bdi>${window.__mihrabInstalledVersion}</bdi></span><button class="btn btn-ghost btn-sm" type="button" onclick="MihrabUI.check(true)">التحقق من التحديثات</button></div>`:'')
  }
  const box=document.getElementById('noticeRail'),banner=document.getElementById('upgrade'),link=document.getElementById('getRelease');
  let pending=false,last=0,shown='',exitTimer,requested=false;
@@ -655,7 +665,7 @@ const MihrabUI=(()=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   setInterval(()=>check(),30*60000)
  });
- return {reduce,position,settings,setMode,check}
+ return {reduce,position,settings,setMode,check,setViewPosition,get viewPosition(){return viewPosition}}
 })();
 
 </script>

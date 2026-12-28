@@ -104,6 +104,7 @@ const MushafReader = (() => {
     calendar.setAttribute('aria-label',calendarName);calendar.lastElementChild.textContent=calendarName;
     if(activeView&&activeView!==view){activeView.run++;resetMotion(activeView);activeView.stage.removeAttribute("aria-busy");}
     activeView=view;document.body.classList.add('mushaf-active');controls(view,false);
+    updatePosition(view);
   }
   function leave(){
     if(activeView){activeView.run++;resetMotion(activeView);activeView.stage.removeAttribute('aria-busy');}
@@ -125,6 +126,28 @@ const MushafReader = (() => {
       view.stage.scrollLeft=(view.stage.scrollWidth-view.stage.clientWidth)/2;
       view.stage.scrollTop=(view.stage.scrollHeight-view.stage.clientHeight)/2;
     }
+    updatePosition(view);
+  }
+
+  // Each sheet is one unit. When zoomed, measure the lower edge of the visible
+  // area within that sheet. This is a viewport position, never a reading record.
+  function updatePosition(view){
+    const {stage,positionBar,range,page}=view;
+    if(!MihrabUI.viewPosition||!page||!view.paper?.isConnected){
+      positionBar.hidden=true;return;
+    }
+    const count=range?range.pages.length:view.manifest.pages.length;
+    const index=range?range.pages.indexOf(page):page-1;
+    const scrolling=view.zoom&&stage.scrollHeight>stage.clientHeight+1;
+    if(index<0||(count===1&&!scrolling)){positionBar.hidden=true;return;}
+    const edge=scrolling?Math.min(1,(Math.max(0,stage.scrollTop)+stage.clientHeight)/stage.scrollHeight):1;
+    const percent=Number((100*(index+edge)/count).toFixed(3));
+    positionBar.hidden=false;
+    positionBar.style.setProperty('--view-position',percent+'%');
+    positionBar.setAttribute('aria-label',range?'موضع العرض في المقطع':'موضع العرض في المصحف');
+    positionBar.setAttribute('aria-valuenow',String(percent));
+    positionBar.setAttribute('aria-valuetext','الصفحة '+digits(index+1)+' من '+digits(count)+
+      (scrolling?'، حتى '+digits(Math.round(edge*100))+'٪ من الصفحة':''));
   }
 
   function fit(view){
@@ -204,8 +227,14 @@ const MushafReader = (() => {
     const status=el('p','mushaf-status');status.setAttribute('role','status');
     const announcement=el('span','q-visually-hidden');announcement.setAttribute('aria-live','polite');
     const appNav=el('nav','mushaf-app-nav');appNav.setAttribute('aria-label','التنقل الرئيسي من المصحف');
-    root.append(stage,head,status,appNav,badge,announcement);host.replaceChildren(root);
-    const view={root,stage,head,appNav,input,progress,heading,subtitle,index,search,zoomButton,previous,next,status,folio,announcement,isMain,page:0,run:0,zoom:false,selection:null,range:null,controlsVisible:false,suppressTapUntil:0};
+    const positionBar=el('div','mushaf-position');positionBar.hidden=true;
+    positionBar.setAttribute('role','meter');
+    positionBar.setAttribute('aria-valuemin','0');positionBar.setAttribute('aria-valuemax','100');
+    root.append(stage,head,status,appNav,badge,positionBar,announcement);host.replaceChildren(root);
+    const view={root,stage,head,appNav,input,progress,positionBar,heading,subtitle,index,search,zoomButton,previous,next,status,folio,announcement,isMain,page:0,run:0,zoom:false,selection:null,range:null,controlsVisible:false,suppressTapUntil:0};
+    stage.addEventListener('scroll',()=>{
+      if(activeView===view&&view.zoom&&MihrabUI.viewPosition)updatePosition(view);
+    },{passive:true});
     for(const destination of ['home','cal','quran','settings']){
       const original=document.getElementById('nav-'+destination),b=btn('','mushaf-app-tab',()=>routeFrom(view,destination));b.dataset.destination=destination;
       b.setAttribute('aria-label',original.getAttribute('aria-label'));
@@ -219,6 +248,7 @@ const MushafReader = (() => {
         view.width=stage.clientWidth;view.height=stage.clientHeight;
         if(view.drag||view.motion)resetMotion(view);
         fit(view);
+        updatePosition(view);
       }
     });
     resize.observe(stage);
@@ -307,6 +337,7 @@ const MushafReader = (() => {
     view.root.dataset.page=String(page);view.status.textContent='';
     if(view.isMain)savePage(page);
     navigation(view);
+    updatePosition(view);
     const text=el('div','q-visually-hidden');text.setAttribute('role','document');text.lang='ar';text.dir='rtl';
     text.setAttribute('aria-label','نص الصفحة '+digits(page));paper.append(text);
     const refs=view.manifest.pages[page-1].verses.filter(([s,a])=>!view.range||inRange(s,a,view.range));

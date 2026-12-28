@@ -18,6 +18,26 @@ body.mushaf-active #pg-quran.active{position:fixed;inset:0;height:100dvh;min-hei
   color:var(--text);background:var(--bg);direction:rtl;overflow:hidden;overscroll-behavior:none;
 }
 .mushaf-reader [hidden]{display:none!important}
+/* Within the reserved top margin, outside both the page and the zoom viewport. */
+.mushaf-position{
+  position:absolute;inset-inline:0;top:calc(var(--edge) - 3px);margin-inline:auto;
+  width:min(420px,76%,var(--reader-width));height:2px;border-radius:2px;
+  background:var(--border);pointer-events:none;direction:rtl;
+}
+.mushaf-position::before{
+  content:'';display:block;inline-size:var(--view-position);min-inline-size:2px;
+  height:100%;border-radius:inherit;background:var(--goldl);opacity:.8;
+}
+.mushaf-position-option{cursor:pointer}
+.mushaf-position-option .sr-s{display:block}
+.mushaf-position-option input:focus-visible+.tslider{outline:2px solid var(--goldl);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){
+ .mushaf-position-option .tslider,.mushaf-position-option .tslider::before{transition:none}
+}
+@media(forced-colors:active){
+ .mushaf-position{background:GrayText;forced-color-adjust:none}
+ .mushaf-position::before{background:Highlight;opacity:1}
+}
 .mushaf-stage{
   position:absolute;inset:0;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
   overflow:hidden;overflow:clip;overflow-anchor:none;overscroll-behavior:none;box-sizing:border-box;

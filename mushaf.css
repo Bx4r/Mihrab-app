@@ -18,6 +18,36 @@ body.mushaf-active #pg-quran.active{position:fixed;inset:0;height:100dvh;min-hei
   color:var(--text);background:var(--bg);direction:rtl;overflow:hidden;overscroll-behavior:none;
 }
 .mushaf-reader [hidden]{display:none!important}
+
+/* Preparation uses the existing controls. The verses retain a clear safe area. */
+.mushaf-reader.paired{
+ --context-size:27px;
+ --rail:max(var(--safe-top) + var(--top-size) + var(--context-size),var(--safe-bottom) + var(--dock-size));
+}
+.paired .mushaf-toolbar{top:calc(var(--safe-top) + var(--gutter) + var(--context-size))}
+.pair-time{
+ position:absolute;inset-inline:3px;bottom:100%;height:var(--context-size);
+ display:flex;justify-content:space-between;align-items:center;gap:4px;
+ font:500 clamp(11px,3vw,13px)/1.6 var(--ui);color:var(--text2);font-variant-numeric:tabular-nums
+}
+.pair-time strong{font-weight:600;color:var(--goldl)}
+.paired .mushaf-app-tab{display:none}
+.paired .mushaf-app-nav{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)}
+.pair-step{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ height:calc(var(--dock-size) - 8px);min-height:44px;border-radius:16px;
+ background:none;color:var(--text2);border:1px solid transparent;cursor:pointer;
+ font:500 12px/1.45 var(--ui);min-width:0
+}
+.pair-step:last-child{grid-column:3}
+.pair-step strong{font:600 15px/1.6 var(--ui);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.paired .pair-step[aria-pressed=true]{background:var(--active-surface);color:var(--goldl);border-color:var(--rule)}
+.pair-step:focus-visible{outline:2px solid var(--goldl);outline-offset:-3px}
+@media(max-height:495px){
+ .mushaf-reader.paired{--context-size:21px}
+ .pair-time,.pair-step{font-size:11px}
+ .pair-step strong{font-size:13px}
+}
 /* Within the reserved top margin, outside both the page and the zoom viewport. */
 .mushaf-position{
   position:absolute;inset-inline:0;top:calc(var(--edge) - 3px);margin-inline:auto;

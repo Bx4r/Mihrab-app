@@ -27,10 +27,11 @@ const MushafReader = (() => {
   }
   async function digest(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
   async function request(url,refresh=false){const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{signal:c.signal,cache:refresh?'reload':'default'});if(!r.ok)throw Error('Asset unavailable');return await r.arrayBuffer();}finally{clearTimeout(timer);}}
+  const manifestHash='5022c9cde6635c6245a7e47f7e038a84d147b8ac841b6cd680575e32e2815eb3';
   function manifest(){
     if(!manifestPromise)manifestPromise=(async()=>{
       const bytes=await request('./quran/pages.json');
-      if(await digest(bytes)!=='5022c9cde6635c6245a7e47f7e038a84d147b8ac841b6cd680575e32e2815eb3')throw Error('Mushaf manifest integrity');
+      if(await digest(bytes)!==manifestHash)throw Error('Mushaf manifest integrity');
       const m=JSON.parse(new TextDecoder().decode(bytes));
       if(m.pages.length!==604||m.pages.some((p,i)=>p.number!==i+1||!p.verses.length))throw Error('Incomplete mushaf');
       m.lookup=new Map();m.pages.forEach(p=>p.verses.forEach(([s,a])=>{if(!m.lookup.has(s+':'+a))m.lookup.set(s+':'+a,p.number);}));
@@ -308,7 +309,8 @@ const MushafReader = (() => {
       const first=verses[0][1],last=verses[verses.length-1][1];
       view.subtitle.textContent=view.selection?.label||(names.length>1?'مصحف المدينة':first===last?'الآية '+digits(first):'الآيات '+digits(first)+' – '+digits(last));
     }
-    view.announcement.textContent=view.heading.textContent+'، صفحة '+digits(view.page)+' من ٦٠٤';
+    const step=view.session?(view.session.selected?'الركعة الثانية، ':'الركعة الأولى، '):'';
+    view.announcement.textContent=step+view.heading.textContent+'، صفحة '+digits(view.page)+' من ٦٠٤';
     view.folio.textContent=digits(view.page);
   }
   // A preview is a temporary sibling, never the saved page or an additional reading.
@@ -529,7 +531,44 @@ const MushafReader = (() => {
     modal.addEventListener('cancel',e=>{e.preventDefault();close();});
     window.addEventListener('popstate',()=>{closing=false;if(modal.open&&!history.state?.mihrabQuran)close(false);});
   }
-  async function open(n,from=1,to,focus=null){
+  // One dialog and one browser history entry for both rakahs. State is ephemeral.
+  function preparePair(readings,info){
+    const session={readings,info,selected:0,places:[]};
+    switchRakah(session,0);
+  }
+  function switchRakah(session,index){
+    if(modal?.open){
+      if(session!==modalView.session||index===session.selected)return;
+      if(modalView.page)session.places[session.selected]=modalView.page;
+    }
+    session.selected=index;
+    const {n,from,to}=session.readings[index];
+    open(n,from,to,null,session);
+  }
+  function configurePair(view,session){
+    view.session=session;
+    view.root.classList.toggle('paired',!!session);
+    view.appNav.querySelectorAll('.pair-step').forEach(b=>b.remove());
+    view.head.querySelector('.pair-time')?.remove();
+    view.appNav.setAttribute('aria-label',session?'الانتقال بين الركعتين':'التنقل الرئيسي من المصحف');
+    if(!session){view.root.setAttribute('aria-label','القرآن الكريم');return;}
+    const {info,readings,selected}=session;
+    const summary=el('div','pair-time');
+    summary.append(el('strong','',info.prayer+' · '+info.day),el('span','',info.timing));
+    view.head.append(summary);
+    readings.forEach((item,index)=>{
+      const title=index?'الركعة الثانية':'الركعة الأولى';
+      const step=btn('','pair-step',()=>switchRakah(session,index));
+      step.setAttribute('aria-pressed',String(selected===index));
+      step.setAttribute('aria-label',title+'، '+item.label);
+      step.append(el('span','',title),el('strong','',SUR[item.n-1].name));
+      view.appNav.append(step);
+    });
+    view.root.setAttribute('aria-label','استعداد لصلاة '+info.prayer+'، '+(selected?'الركعة الثانية':'الركعة الأولى'));
+    controls(view,true);
+  }
+
+  async function open(n,from=1,to,focus=null,session=null){
     n=Number(n);from=Number(from);to=to===undefined?surA(n):Number(to);
     if(closing||!Number.isInteger(n)||n<1||n>114||!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>surA(n))return;
     ensureModal();if(!modal.open){backFocus=document.activeElement;bodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';modal.showModal();history.pushState({...history.state,mihrabQuran:true},'');}
@@ -537,15 +576,17 @@ const MushafReader = (() => {
     modalView.stage.replaceChildren();modalView.paper=null;modalView.art=null;modalView.page=0;
     modalView.range=null;modalView.status.textContent='';
     modalView.suppressTapUntil=0;delete modalView.root.dataset.page;setZoom(modalView,false);
-    activate(modalView);modalView.stage.focus({preventScroll:true});modalView.root.classList.add('mushaf-excerpt');modalView.progress.hidden=true;modalView.index.hidden=true;modalView.search.hidden=true;
+    activate(modalView);configurePair(modalView,session);modalView.stage.focus({preventScroll:true});modalView.root.classList.add('mushaf-excerpt');modalView.progress.hidden=true;modalView.index.hidden=true;modalView.search.hidden=true;
     modalView.heading.textContent='سورة '+SUR[n-1].name;modalView.subtitle.textContent=from===1&&to===surA(n)?'السورة كاملة':'الآيات '+digits(from)+'–'+digits(to);
     modalView.previous.setAttribute('aria-label','المقطع السابق من القراءة');modalView.next.setAttribute('aria-label','متابعة القراءة المحددة');
     modalView.previous.disabled=true;modalView.next.disabled=true;modalView.page=0;modalView.progress.textContent='';
     modalView.stage.setAttribute('aria-busy','true');
     const requestId=++modalView.run;
-    try{const m=await manifest();if(!modal.open||requestId!==modalView.run)return;const range={surah:n,from,to,pages:m.pages.filter(p=>p.verses.some(([s,a])=>s===n&&a>=from&&a<=to)).map(p=>p.number)};if(!range.pages.length)throw Error('Missing passage');modalView.range=range;await show(modalView,range.pages[0]);}catch(e){if(modal.open&&requestId===modalView.run){modalView.stage.removeAttribute('aria-busy');modalView.stage.replaceChildren(el('p','q-error','تعذّر فتح القراءة. أعد المحاولة بعد الاتصال بالإنترنت.'));modalView.stage.append(btn('إعادة المحاولة','btn btn-outline',()=>open(n,from,to,focus)));}}
+    try{const m=await manifest();if(!modal.open||requestId!==modalView.run)return;const range={surah:n,from,to,pages:m.pages.filter(p=>p.verses.some(([s,a])=>s===n&&a>=from&&a<=to)).map(p=>p.number)};if(!range.pages.length)throw Error('Missing passage');modalView.range=range;
+      const saved=session?.places[session.selected];
+      await show(modalView,range.pages.includes(saved)?saved:range.pages[0]);}catch(e){if(modal.open&&requestId===modalView.run){modalView.stage.removeAttribute('aria-busy');modalView.stage.replaceChildren(el('p','q-error','تعذّر فتح القراءة. أعد المحاولة بعد الاتصال بالإنترنت.'));modalView.stage.append(btn('إعادة المحاولة','btn btn-outline',()=>open(n,from,to,focus,session)));}}
   }
-  function close(pop=true){if(!modal?.open)return;modalView.run++;resetMotion(modalView);modalView.stage.removeAttribute('aria-busy');modal.close();document.body.style.overflow=bodyOverflow;if(curPage==='quran'&&main){activate(main);fit(main);manifest().then(m=>preload(main.page,m)).catch(()=>{});}else leave();backFocus?.focus({preventScroll:true});if(pop&&history.state?.mihrabQuran){closing=true;history.back();}}
+  function close(pop=true){if(!modal?.open)return;modalView.run++;resetMotion(modalView);modalView.stage.removeAttribute('aria-busy');modal.close();modalView.session=null;document.body.style.overflow=bodyOverflow;if(curPage==='quran'&&main){activate(main);fit(main);manifest().then(m=>preload(main.page,m)).catch(()=>{});}else leave();backFocus?.focus({preventScroll:true});if(pop&&history.state?.mihrabQuran){closing=true;history.back();}}
   async function download(button,status){
     if(downloadRunning){downloadCancelled=true;button.disabled=true;status.textContent='جارٍ إيقاف التنزيل…';return;}
     downloadRunning=true;downloadCancelled=false;button.textContent='إيقاف التنزيل';status.textContent='جارٍ تجهيز المصحف…';
@@ -559,5 +600,61 @@ const MushafReader = (() => {
     }catch(e){downloadCancelled=true;status.textContent='لم يكتمل التنزيل. تحقق من الاتصال والمساحة المتاحة، ثم استكمل التنزيل.';}
     finally{downloadRunning=false;button.disabled=false;button.textContent='تنزيل المصحف كاملًا دون إنترنت';}
   }
-  return Object.freeze({mount,open,close,goToAyah,download,manifest,leave});
+  function activeCache(worker){
+    return new Promise((resolve,reject)=>{
+      const channel=new MessageChannel();
+      const timer=setTimeout(()=>{channel.port1.close();resolve(null);},3000);
+      channel.port1.onmessage=e=>{
+        clearTimeout(timer);channel.port1.close();
+        resolve(typeof e.data==='string'&&e.data.startsWith('mihrab-')?e.data:null);
+      };
+      try{worker.postMessage('mihrab:reading-cache',[channel.port2]);}
+      catch(error){clearTimeout(timer);channel.port1.close();reject(error);}
+    });
+  }
+  // Read-only snapshot. Never call manifest(), pageBytes() or caches.open():
+  // their normal recovery paths can fetch, store or remove files.
+  async function offlineStatus(readings){
+    const unknown={state:'unknown',note:'تعذّر فحص النسخة المحفوظة على هذا الجهاز.'};
+    const incomplete={state:'incomplete',note:'بعض ملفات القارئ ناقصة أو تالفة. أعد فتح التطبيق عند الاتصال ثم افحص مجددًا.'};
+    try{
+      const worker=navigator.serviceWorker?.controller;
+      if(!worker||worker.state!=='activated'||worker.scriptURL!==new URL('./sw.js',document.baseURI).href||
+        !window.caches||!crypto.subtle||typeof DecompressionStream!=='function')return unknown;
+      const cacheName=await activeCache(worker);
+      if(!cacheName)return unknown;
+      const cached=url=>caches.match(url,{cacheName});
+      const doc=await cached('./')||await cached('./index.html');
+      if(!doc?.ok||!(await doc.text()).includes('id="pg-home"'))return incomplete;
+      for(const file of ['reminders.js','notify-store.js','quran.js','mushaf.js','fonts.css','mihrab.css','quran.css','mushaf.css']){
+        const r=await cached('./'+file);
+        if(!r?.ok)return incomplete;
+        const body=(await r.text()).trimStart();
+        if(!body||body.startsWith('<'))return incomplete;
+      }
+      const xml=await cached('./quran/uthmani.xml'),index=await cached('./quran/pages.json');
+      if(!xml?.ok||!index?.ok||await digest(await xml.arrayBuffer())!==MihrabQuran.uthmaniHash)return incomplete;
+      const bytes=await index.arrayBuffer();
+      if(await digest(bytes)!==manifestHash)return incomplete;
+      const pages=JSON.parse(new TextDecoder().decode(bytes)).pages;
+      const needed=new Set();
+      for(const r of readings){
+        const matches=pages.filter(p=>p.verses.some(([s,a])=>s===r.n&&a>=r.from&&a<=r.to));
+        if(!matches.length)return incomplete;
+        matches.forEach(p=>needed.add(p));
+      }
+      let saved=0;
+      for(const page of needed){
+        const url=filename(page.number);
+        // Same precedence as loadPageBytes and the worker's pages-v1 route.
+        const response=await caches.match(url,{cacheName:CACHE})||await caches.match(url);
+        if(response?.ok&&await digest(await response.arrayBuffer())===page.sha256)saved++;
+      }
+      if(!needed.size||navigator.serviceWorker.controller!==worker||worker.state!=='activated')return unknown;
+      const count='الصفحات المحفوظة والسليمة '+digits(saved)+' من '+digits(needed.size)+'.';
+      return saved===needed.size?{state:'ready',note:count}:
+        {state:'incomplete',note:count+' افتح قراءتي الركعتين عند الاتصال، ثم أعد الفحص.'};
+    }catch{return unknown;}
+  }
+  return Object.freeze({mount,open,preparePair,close,goToAyah,download,manifest,leave,offlineStatus});
 })();

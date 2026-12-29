@@ -45,8 +45,9 @@ const MihrabQuran = (() => {
       return Object.freeze(surahs);
     } finally {clearTimeout(timer);}
   }
+  const uthmaniHash='c5052534d63d3856ce25413ff464d0b609f90169a202a1615aa8707efec81244';
   function load() {
-    if(!dataPromise)dataPromise=xmlFile('uthmani.xml','c5052534d63d3856ce25413ff464d0b609f90169a202a1615aa8707efec81244').then(d=>(data=d)).catch(e=>{dataPromise=null;throw e;});
+    if(!dataPromise)dataPromise=xmlFile('uthmani.xml',uthmaniHash).then(d=>(data=d)).catch(e=>{dataPromise=null;throw e;});
     return dataPromise;
   }
   function loadSearch() {
@@ -152,5 +153,5 @@ const MihrabQuran = (() => {
   function open(n,from,to,focus){return MushafReader.open(n,from,to,focus);}
   function close(){return MushafReader.close();}
   function openReading(di,si,rakah){const item=ST.week[di]?.slots[si]?.[rakah];if(item?.n)open(item.n,item.from,item.to);else toast('لم تُحدّد قراءة لهذه الركعة.');}
-  return Object.freeze({render,open,close,openReading,showLibrary,pageText});
+  return Object.freeze({render,open,close,openReading,showLibrary,pageText,uthmaniHash});
 })();

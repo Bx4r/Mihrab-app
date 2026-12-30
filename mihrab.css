@@ -176,127 +176,152 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 #homeContent.vision svg{display:block}#homeContent.vision svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #homeContent.vision [hidden]{display:none!important}
 #homeContent.vision .wrap{width:min(1120px,91%);margin-inline:auto}
-/* A single prayer card. The arch scales with the face, without measuring the viewport in JS. */
+/* The horizon runs underneath the clock. Neither the time nor its digits resize the illustration. */
 #homeContent.vision #hero{
  display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);align-items:center;
  position:relative;isolation:isolate;touch-action:pan-y;
- --face:radial-gradient(ellipse at 24% 100%,#33504b50,transparent 64%),linear-gradient(112deg,#1b292e,#172125 58%,#1b2425);
- --rim:1px solid #debf812e;
+ --face:linear-gradient(115deg,#183435,#182e2f 45%,#132425);
+ --rim:1px solid #bed3bd30
 }
 #homeContent.vision #skyText{
  display:grid;position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) 37%;
  grid-template-areas:"clock arch" "times arch";align-items:center;
- padding:21px 18px 20px;min-height:194px;
+ padding:19px 18px 22px;min-height:207px
 }
 #homeContent.vision #horizon{
- grid-area:arch;place-self:stretch;display:grid;place-items:center;pointer-events:none;
- direction:ltr;position:relative;isolation:isolate;background:radial-gradient(ellipse closest-side,#e6b36a17,transparent)
+ grid-area:arch;place-self:stretch;pointer-events:none;
+ direction:ltr;position:relative;z-index:-1
 }
 #homeContent.vision #horizon svg{
- position:absolute;width:100%;height:100%;max-width:204px;inset:0;margin:auto;overflow:visible;
- mask-image:linear-gradient(#000 72%,transparent 99%)
+ position:absolute;width:100%;height:100%;max-width:244px;inset:0;margin:auto;overflow:visible
 }
 #homeContent.vision .clockFace{
- grid-area:clock;display:grid;justify-items:center;align-self:end;text-align:center;
+ grid-area:clock;display:grid;justify-items:center;align-self:end;text-align:center
 }
 #homeContent.vision #prayerLabel{
- color:var(--light);font:600 clamp(16px,1.55vw,19px)/1.6 var(--ui);margin:0;text-wrap:balance
+ color:#d5dfdc;font:500 clamp(16px,1.45vw,19px)/1.65 var(--ui);margin:0;text-wrap:balance
 }
+#homeContent.vision #prayerLabel strong{color:var(--light);font-weight:700}
 #homeContent.vision .clock{
- display:flex;align-items:center;justify-content:center;font:400 clamp(56px,5.85vw,69px)/1.1 'Cairo',sans-serif;
- direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fffaf1;
+ display:flex;align-items:center;justify-content:center;font:500 clamp(56px,5.85vw,70px)/1.1 'Cairo',sans-serif;
+ direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fffaf1
 }
-#homeContent.vision .clock i{display:flex;height:.37em;width:.24em;flex-direction:column;align-items:center;justify-content:space-between}
-#homeContent.vision .clock i:before,#homeContent.vision .clock i:after{content:'';width:.068em;height:.068em;background:#ddc28c;border-radius:50%}
+#homeContent.vision .clock i{display:flex;height:.36em;width:.24em;flex-direction:column;align-items:center;justify-content:space-between}
+#homeContent.vision .clock i:before,#homeContent.vision .clock i:after{content:'';width:.065em;height:.065em;background:#dfc595;border-radius:50%}
 #homeContent.vision .clock span{flex:none;width:.56em;display:grid;place-content:center;height:1.2em;text-align:center}
+#homeContent.vision .clock :is(i:last-of-type,span:nth-last-child(-n+2)){color:var(--light);font-size:.78em;transform:translateY(.095em);font-weight:400}
 #homeContent.vision .clockinfo{
  grid-area:times;display:flex;align-self:start;justify-content:center;align-items:center;
- margin-top:9px;font-size:14px;line-height:1.6;color:#bdc9c9;font-variant-numeric:tabular-nums
+ margin-top:10px;font-size:14px;line-height:1.6;color:#d2dedd;font-variant-numeric:tabular-nums
 }
-#homeContent.vision .clockinfo span{display:flex;align-items:baseline;gap:8px;padding-inline:14px;white-space:nowrap}
+#homeContent.vision .clockinfo span{display:flex;align-items:center;gap:8px;padding-inline:14px;white-space:nowrap}
+#homeContent.vision .clockinfo .i{height:17px;width:17px;color:var(--light)}
 #homeContent.vision .clockinfo span+span{border-inline-start:1px solid #f1d49b42}
-#homeContent.vision .clockinfo b{color:#fff4db;font-size:16px;font-weight:600;direction:rtl;unicode-bidi:isolate}
+#homeContent.vision .clockinfo b{color:#fffbf0;font-size:17px;font-weight:600;direction:rtl;unicode-bidi:isolate}
 #homeContent.vision #skyText.no-times{grid-template-areas:"clock arch"}
 #homeContent.vision .no-times .clockFace{align-self:center}
 #homeContent.vision .verse{text-align:center;padding:15px 20px;text-wrap:balance}
-#homeContent.vision .verse q{font:400 clamp(27px,2.65vw,34px)/1.65 MihrabQuranHafs,serif;color:#f5ead7;quotes:"﴿" "﴾"}
+#homeContent.vision .verse q{font:400 clamp(27px,2.65vw,34px)/1.65 MihrabQuranHafs,serif;color:#fff5e3;quotes:"﴿" "﴾"}
 #homeContent.vision .verse q:before,#homeContent.vision .verse q:after{color:var(--gold);margin:0 4px}
 #homeContent.vision .flank{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--light)}
 #homeContent.vision .flank:before,#homeContent.vision .flank:after{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,#d9b6789e)}
 #homeContent.vision .flank:before{transform:rotate(180deg)}
 @media(min-width:960px){
- #homeContent.vision #hero{background:var(--face);border:var(--rim);border-radius:25px}
- #homeContent.vision #horizon{margin:-10px -10px -20px}
- #homeContent.vision .verse{padding-inline:12px 34px}
+ #homeContent.vision #hero{background:var(--face);border:var(--rim);border-radius:25px;overflow:hidden}
+ #homeContent.vision #horizon{margin:-7px -16px -22px}
+ #homeContent.vision .verse{padding-inline:14px 34px}
+}
+@media(min-width:960px) and (max-width:1120px){
+ #homeContent.vision .clockinfo .i{display:none}
+ #homeContent.vision .clockinfo span{padding-inline:9px}
 }
 @media(max-width:959px){
  #homeContent.vision #hero{display:block}
  #homeContent.vision #skyText{
-  grid-template-areas:"clock arch" "times times";grid-template-columns:minmax(0,1fr) 35%;
-  padding:0 clamp(12px,4vw,26px);min-height:0;background:var(--face);border:var(--rim);border-radius:21px
+  grid-template-areas:"clock arch" "times times";grid-template-columns:minmax(0,1fr) 38%;
+  min-height:0;padding:0;background:var(--face);border:var(--rim);border-radius:20px;overflow:hidden
  }
- #homeContent.vision .clockFace{min-height:clamp(104px,29vw,130px);align-content:center;padding:12px 0 10px}
- #homeContent.vision #prayerLabel{font-size:clamp(14px,3.95vw,18px)}
- #homeContent.vision .clock{font-size:clamp(37px,11.7vw,57px)}
- #homeContent.vision #horizon{margin:3px 0 -4px}
- #homeContent.vision .clockinfo{min-height:47px;border-top:1px solid #dcc18d29;margin:0;gap:0;font-size:13px}
- #homeContent.vision .clockinfo span{flex:1;justify-content:center;padding-inline:3px;gap:7px}
+ #homeContent.vision .clockFace{min-height:clamp(98px,28vw,144px);align-content:center;padding:10px 8px 10px 0}
+ #homeContent.vision #prayerLabel{font-size:clamp(14px,4vw,18px)}
+ #homeContent.vision .clock{font-size:clamp(38px,12vw,59px)}
+ #homeContent.vision #horizon{margin:6px 0 0 3px}
+ #homeContent.vision .clockinfo{min-height:45px;background:#07161447;border-top:1px solid #dcc18d29;margin:0;gap:0;font-size:13px}
+ #homeContent.vision .clockinfo span{flex:1;justify-content:center;padding-inline:2px;gap:7px}
  #homeContent.vision .clockinfo b{font-size:15px}
- #homeContent.vision .verse{padding:13px 0 0}
+ #homeContent.vision .clockinfo .i{width:15px;height:15px}
+ #homeContent.vision .verse{padding:12px 0 0}
  #homeContent.vision .verse q{font-size:clamp(22px,6vw,29px);line-height:1.55}
  #homeContent.vision .flank{font-size:12px}
 }
 @media(max-width:359px){
- #homeContent.vision .clockinfo{font-size:12px;min-height:43px}
+ #homeContent.vision .clockinfo{font-size:12px;min-height:42px}
  #homeContent.vision .clockinfo b{font-size:14px}
- #homeContent.vision .clockinfo span{gap:4px}
- #homeContent.vision .verse{padding-top:9px}
+ #homeContent.vision .clockinfo span{gap:5px}
+ #homeContent.vision .verse{padding-top:8px}
  #homeContent.vision .verse q{font-size:21px}
 }
+@media(max-width:480px){
+ html[data-large-ui] #homeContent.vision .clockinfo .i{display:none}
+}
 #homeContent.vision .place,#homeContent.vision .meta,#homeContent.vision .pair,#homeContent.vision .heading,#homeContent.vision nav,#homeContent.vision .qhead,#homeContent.vision .drow,#homeContent.vision .end{display:flex;align-items:center}
-#homeContent.vision .indicator{position:absolute;left:0;top:0;background:#e1ca9c16;border-radius:24px;border:1px solid var(--gline);pointer-events:none;transition:width .24s var(--out),transform .26s var(--out);height:100%}
-#homeContent.vision #home{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);padding-top:23px;align-items:start}
-#homeContent.vision .heading{justify-content:space-between;margin-bottom:14px;min-height:39px}
+#homeContent.vision #home{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(32px,4.7vw,68px);padding-top:22px;align-items:start}
+#homeContent.vision .heading{justify-content:space-between;margin-bottom:10px;min-height:39px}
 #homeContent.vision h1,#homeContent.vision h2,#homeContent.vision h3,#homeContent.vision strong{font-weight:600}
-#homeContent.vision h2{font-size:21px;letter-spacing:-.25px}
+#homeContent.vision h2{font-size:21px;font-weight:700}
 #homeContent.vision .subtle{color:var(--light);font-size:13px;font-weight:600;gap:7px;min-height:44px;padding:0 4px}
 #homeContent.vision .subtle .i{width:17px;height:17px}
-#homeContent.vision .tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border:1px solid var(--border);background:#181e21;border-radius:17px;margin-bottom:12px;isolation:isolate}
-#homeContent.vision .tabs button{min-height:44px;font-weight:600;color:#b8c3c7;gap:9px;font-size:15px}
+#homeContent.vision .tabs{
+ position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;
+ border:1px solid var(--border);border-radius:19px 19px 0 0;background:#172123;isolation:isolate
+}
+#homeContent.vision .tabs button{min-height:46px;font-weight:600;color:#bac7c7;gap:9px;font-size:15px}
 #homeContent.vision .tabs .i{width:19px;height:19px}
-#homeContent.vision .tabs .indicator{transition:none}
-#homeContent.vision .tabs .ink{pointer-events:none;color:#1b1c1a;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:inherit;clip-path:inset(0 100% 0 0)}
-#homeContent.vision .tabs .indicator{z-index:-1;top:5px;height:calc(100% - 10px);border-radius:12px;background:linear-gradient(115deg,#e5ce9f,#d2b77e);box-shadow:0 3px 14px #0002,inset 0 1px #fff4;border:0}
-#homeContent.vision .panel{border:1px solid var(--border);border-radius:21px;overflow:hidden;background:linear-gradient(120deg,#1c2428,#181f22 80%)}
-#homeContent.vision .row{display:flex;align-items:center;padding:0 21px;min-height:91px;position:relative;gap:12px}
-#homeContent.vision .row+.row:before{content:'';position:absolute;inset:0 22px auto;height:1px;background:var(--border)}
-#homeContent.vision .titleBtn{flex:1;justify-content:flex-start;min-width:0;text-align:right;gap:17px;padding-block:12px}
-#homeContent.vision .gem{display:grid;place-items:center;width:44px;height:50px;color:var(--light);font-family:'Scheherazade New';font-size:25px;flex:none}
-#homeContent.vision .gem span{padding-top:4px}
+#homeContent.vision .tabs .ink{pointer-events:none;color:var(--light);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:inherit;clip-path:inset(0 100% 0 0)}
+#homeContent.vision .tabs .indicator{
+ position:absolute;z-index:-1;inset-block:0;pointer-events:none;
+ background:linear-gradient(transparent,#e8c6880e)
+}
+#homeContent.vision .tabs .indicator:before{
+ content:"";position:absolute;inset:auto 10% -1px;height:3px;border-radius:3px 3px 0 0;background:var(--light)
+}
+#homeContent.vision .rm-replace .tabs{margin-bottom:12px;border-radius:17px}
+#homeContent.vision #rows{border:1px solid var(--border);border-top:0;border-radius:0 0 19px 19px;background:#182023}
+#homeContent.vision #rows:not(:has(.row)){border-top:1px solid var(--border);border-radius:18px;padding:16px;color:var(--muted)}
+#homeContent.vision .row{display:flex;align-items:center;padding:0 20px;min-height:91px;position:relative;gap:10px}
+#homeContent.vision .row+.row:before{content:'';position:absolute;inset:0 20px auto;height:1px;background:var(--border)}
+#homeContent.vision .titleBtn{flex:1;justify-content:flex-start;min-width:0;text-align:right;gap:16px;padding-block:12px;border-radius:11px}
+#homeContent.vision .gem{display:grid;place-items:center;width:44px;height:48px;color:var(--light);font-family:'Scheherazade New';font-size:24px;flex:none}
+#homeContent.vision .gem span{padding-bottom:2px}
 #homeContent.vision .gem>*{grid-area:1/1}#homeContent.vision .gem svg{width:100%;height:100%}
-#homeContent.vision .surah{display:grid;gap:4px;align-items:center}
-#homeContent.vision .surah small{font-size:12px;color:var(--muted);font-weight:500}
-#homeContent.vision .surah strong{font:700 31px/1.18 'Scheherazade New';display:flex;gap:8px;align-items:center}
+#homeContent.vision .surah{display:grid;gap:2px;align-items:center}
+#homeContent.vision .surah small{font-size:13px;color:var(--muted);font-weight:500}
+#homeContent.vision .surah strong{font:700 32px/1.22 'Scheherazade New';display:flex;gap:8px;align-items:center}
 #homeContent.vision .surah strong .i{width:15px;color:var(--gold);margin-top:4px}
-#homeContent.vision .edit{height:44px;width:44px;flex:none;color:#acb6b7}
-#homeContent.vision .edit .i{width:18px}
+#homeContent.vision .edit{height:44px;width:44px;flex:none;color:#bdc8c8;border-radius:13px}
+#homeContent.vision .edit .i{width:19px}
 #homeContent.vision .check{width:46px;flex:none;height:46px;color:var(--light);position:relative;isolation:isolate}
-#homeContent.vision .check:before{content:'';border:1px solid #d2b77e78;border-radius:50%;position:absolute;inset:4px;z-index:-1;transition:background .18s ease}
-#homeContent.vision .check[aria-pressed=true]:before{background:var(--light)}#homeContent.vision .check[aria-pressed=true]{color:#142027}
+#homeContent.vision .check:before{content:'';border:1px solid #d2b77e78;background:#d2b77e08;border-radius:50%;position:absolute;inset:4px;z-index:-1;transition:background .18s ease}
+#homeContent.vision .check[aria-pressed=true]:before{background:var(--light)}
+#homeContent.vision .check[aria-pressed=true]{color:#142027}
 #homeContent.vision .row.done .gem{color:#a99c7c}#homeContent.vision .row.done .surah strong{color:var(--light)}
 #homeContent.vision .done .check path{stroke-dasharray:28;animation:mh-draw .26s var(--out) both}
 @keyframes mh-draw{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
-#homeContent.vision .times .heading{margin-bottom:7px}
+#homeContent.vision .times .heading{margin-bottom:10px}
 #homeContent.vision .listhead,#homeContent.vision .line{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;text-align:center;padding-inline:20px}
 #homeContent.vision .listhead span:first-child,#homeContent.vision .line span:first-child{text-align:right}
-#homeContent.vision .listhead{color:#a9b5bb;font-size:12px;height:34px}
-#homeContent.vision .line{width:100%;min-height:49px;font-size:15px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
-#homeContent.vision .line span:first-child{display:flex;align-items:center;gap:12px}
+#homeContent.vision .listhead{color:var(--muted);font-size:13px;height:42px}
+#homeContent.vision .line{width:100%;min-height:54px;font-size:16px;font-weight:500;border-top:1px solid transparent;font-variant-numeric:tabular-nums}
+#homeContent.vision .line>span:first-child{display:flex;align-items:center;gap:13px;position:relative;align-self:stretch}
+#homeContent.vision .line+.line>span:first-child:before{
+ content:"";position:absolute;inset-inline-start:9px;top:-12px;height:24px;width:1px;background:var(--gline)
+}
 #homeContent.vision .line .i{width:19px;color:inherit}
-#homeContent.vision #lines{isolation:isolate;position:relative}
-#homeContent.vision .timeMarker{position:absolute;inset:0 0 auto;height:20%;background:linear-gradient(100deg,#d2b77e0e,#d2b77e22);border:1px solid #d2b77e64;border-radius:12px;pointer-events:none;z-index:-1}
-#homeContent.vision .timeMarker:after{content:"";position:absolute;top:25%;bottom:25%;right:-1px;width:3px;border-radius:4px;background:var(--gold);box-shadow:0 0 10px #d2b77e44}
-#homeContent.vision #lines .line{color:color-mix(in srgb,var(--light) var(--lightness,0%),var(--text));border-top-color:color-mix(in srgb,transparent var(--edge,0%),var(--border))}
+#homeContent.vision #lines{isolation:isolate;position:relative;display:grid;grid-auto-rows:1fr}
+#homeContent.vision .timeMarker{position:absolute;inset:0 0 auto;height:20%;background:linear-gradient(100deg,#d2b77e0d,#d2b77e1f);border:1px solid var(--gline);border-radius:13px;pointer-events:none;z-index:-1}
+#homeContent.vision .timeMarker:after{content:"";position:absolute;inset-block:25%;right:-1px;width:3px;border-radius:4px;background:var(--goldl)}
+#homeContent.vision #lines .line{color:color-mix(in srgb,var(--light) var(--lightness,0%),var(--text))}
+#homeContent.vision .line[aria-current=true]{font-weight:700}
+#homeContent.vision .times .helper{border-top:1px solid var(--border);padding-block:10px}
 @media(hover:hover) and (pointer:fine){
 #homeContent.vision button:hover:not(:disabled){color:var(--light)}
 #homeContent.vision .round:hover,#homeContent.vision .edit:hover,#homeContent.vision .subtle:hover,#homeContent.vision #choices button:hover{background:#d2b77e13;border-radius:15px}
@@ -305,21 +330,29 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 }
 @media(max-width:959px){
 #homeContent.vision .wrap{width:min(91%,680px)}
-#homeContent.vision #home{display:block;padding-top:10px}
+#homeContent.vision #home{display:block;padding-top:8px}
 #homeContent.vision .times{margin-top:20px}
 #homeContent.vision h2{font-size:19px}
 #homeContent.vision .heading{margin-bottom:6px}
 #homeContent.vision .row{padding:0 14px;gap:5px;min-height:80px}
 #homeContent.vision .titleBtn{gap:11px;padding-block:9px}#homeContent.vision .gem{width:39px;height:45px;font-size:22px}
-#homeContent.vision .surah strong{font-size:28px}#homeContent.vision .tabs{margin-bottom:11px}
-#homeContent.vision .tabs button{font-size:14px}
+#homeContent.vision .surah strong{font-size:28px}
+#homeContent.vision .tabs button{font-size:14px;min-height:44px}
 #homeContent.vision .edit{width:44px}#homeContent.vision .check{width:44px;height:44px}
+}
+@media(min-width:360px) and (max-width:480px){
+ #homeContent.vision #rmInvite .rm-welcome{padding-block:9px;row-gap:3px}
+ #homeContent.vision #rmInvite:not([hidden]) ~ #rows .row{min-height:73px}
+ #homeContent.vision #rmInvite:not([hidden]) ~ #rows .titleBtn{padding-block:6px}
+ #homeContent.vision #rmInvite:not([hidden]) ~ #preparePair{margin-top:9px}
 }
 @media(max-width:370px),(max-height:770px) and (max-width:650px){
 #homeContent.vision .row{min-height:77px;padding:0 9px}
 #homeContent.vision .titleBtn{gap:7px}#homeContent.vision .gem{width:34px;height:40px}
 #homeContent.vision .surah strong{font-size:26px}#homeContent.vision .surah small{font-size:11px}
-#homeContent.vision .heading{margin-bottom:6px}#homeContent.vision .tabs{margin-bottom:8px}
+#homeContent.vision .heading{margin-bottom:3px}
+#homeContent.vision #home{padding-top:4px}
+#homeContent.vision .tabs{padding-block:2px}
 }
 @media(min-width:960px) and (max-height:800px){
 #homeContent.vision #home{padding-top:13px}#homeContent.vision .row{min-height:92px}#homeContent.vision .line{min-height:46px}#homeContent.vision .heading{margin-bottom:9px}
@@ -338,7 +371,10 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 #muDetails .mu-panel h3{margin-bottom:10px}
 #muDetails .mu-table :is(th,td){padding-block:7px}
 #muDetails .mu-table :is(th,td):not(:first-child){text-align:center}
-#muDetails .mu-table .mu-current{background:#dec08b0b}
+#muDetails .mu-table .mu-current{background:#dec08b10;color:var(--light);box-shadow:inset -3px 0 var(--goldl)}
+#muDetails .mu-table .mu-current td{color:inherit;font-weight:700}
+#muDetails .mu-table .mu-current td:first-child{padding-inline-start:8px}
+#muDetails .mu-panel h3{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 #homeContent.vision #muDetails button{font-size:13px;padding:8px}
 #homeContent.vision #muDetails .mu-check{border:1px solid var(--gline);color:var(--light);min-height:44px}
 #homeContent.vision #muDetails .mu-check[aria-pressed=true]{background:var(--goldl);color:var(--bg)}
@@ -389,8 +425,8 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
  .week-picker:before{content:"";pointer-events:none;position:absolute;inset:4px 2px 4px auto;width:calc((100% - 4px)/7);background:#d2b77e15;border-radius:13px;transform:translateX(var(--shift,0%));transition:transform .46s var(--ease-drawer)}
 }
 @media(max-width:450px){
- #homeContent.vision .line,#homeContent.vision .listhead{padding-inline:12px}
- #homeContent.vision .line{font-size:14px}
+#homeContent.vision .line,#homeContent.vision .listhead{padding-inline:12px}
+#homeContent.vision .line{font-size:15px;min-height:49px}
  #homeContent.vision .line span:first-child{gap:7px}
  #homeContent.vision .tabs.compact button{font-size:12px}
  .scene-active .hinner{gap:9px}.scene-active .brand{gap:8px}
@@ -473,6 +509,12 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
 }
 .installMihrab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .installMihrab:focus-visible{outline:2px solid var(--goldl);outline-offset:4px}
+.scene-active .hinner .installMihrab{
+ background:#dcb8780b;border-color:#dcb87859;color:var(--goldl);box-shadow:none;min-height:44px;font-weight:600
+}
+.scene-active .hinner .installMihrab:hover{background:var(--active-surface)}
+.scene-active .hinner .hdate-h{color:var(--goldl)}
+.scene-active .hinner .hdate-g{color:var(--text2)}
 .installMihrab:active{transform:scale(.96)}
 .role-box{position:relative}
 .role-box .installMihrab{position:absolute;left:0;top:12px}
@@ -491,6 +533,7 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
 }
 @media(max-width:374px){
  .hinner:has(.installMihrab){gap:6px}
+ .scene-active .hinner{min-height:62px}
  .hinner:has(.installMihrab) #sceneCity svg{display:none}
  .hinner:has(.installMihrab) .brand{gap:4px}
  .hinner:has(.installMihrab) #sceneBell{width:44px;height:44px}
@@ -508,8 +551,23 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  :where(#preparePair,.plan-open,.week-guide) svg{width:19px;height:19px;color:var(--goldl);flex:none}
  #preparePair[hidden],.week-guide [hidden]{display:none!important}
  #homeContent.vision #preparePair{
-   width:100%;margin-top:10px;gap:14px;border:1px solid var(--rule);border-radius:18px;
-   padding:10px 17px;background:linear-gradient(105deg,var(--card),var(--active-surface));
+   width:100%;margin-top:12px;gap:14px;border-radius:16px;padding:8px 17px;
+   color:#17221f;background:linear-gradient(110deg,#d8b87d,#eed8ab);
+   box-shadow:inset 0 1px #fff3
+ }
+ #homeContent.vision #preparePair :is(svg,strong,small){color:inherit}
+ #homeContent.vision #preparePair strong{font-weight:700;font-size:16px}
+ #homeContent.vision #preparePair small{color:#42402e}
+ #homeContent.vision #preparePair:active{transform:scale(.985)}
+ @media(min-width:960px){
+  #homeContent.vision #preparePair{min-height:62px;padding-inline:22px;gap:13px}
+  #homeContent.vision #preparePair span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  #homeContent.vision #preparePair small{font-size:14px}
+  #homeContent.vision #preparePair>svg:last-child{border-inline-start:1px solid #1b282145;padding-inline-start:12px;width:34px}
+ }
+ @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  #homeContent.vision #preparePair>svg:last-child{transition:transform .18s var(--out)}
+  #homeContent.vision #preparePair:hover>svg:last-child{transform:translateX(-3px)}
  }
  #preparePair>svg:first-child{width:23px;height:23px}
  .plan-range{display:inline-block;white-space:nowrap;font:600 .85em/1.6 var(--ui);color:var(--text2);font-variant-numeric:tabular-nums}
@@ -661,13 +719,15 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  #calContent .pnw{gap:10px}
 }
 @media screen and (max-width:359px){
- #homeContent.vision #preparePair{padding:10px;gap:9px}
+ #homeContent.vision #preparePair{padding:5px 12px;gap:9px;margin-top:8px}
+ #homeContent.vision #readings .helper{margin-top:0}
+ #homeContent.vision #preparePair small{line-height:1.5}
  #preparePair small{font-size:11px}
  #calContent .day-col .pcard{padding-inline:10px}
  #calContent .rtext{font-size:23px}
  .week-jump svg{display:none}
  .week-guide small{font-size:10.5px}
- #homeContent.vision #readings .row{padding-inline:9px;min-height:75px}
+ #homeContent.vision #readings .row{padding-inline:9px;min-height:66px}
  #homeContent.vision #readings .titleBtn{gap:5px;padding-block:7px}
  #homeContent.vision #readings .titleBtn .gem{width:32px;height:38px;font-size:17px}
  #homeContent.vision .surah strong{font-size:25px}
@@ -677,7 +737,8 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  .plan-week h1{font-size:18px}
 }
 @media(hover:hover){
- #homeContent.vision #preparePair:hover,#calContent :is(.plan-open,.week-jump,.rrbtn,.edit-btn,#weekHits button):hover{background:var(--active-surface);color:var(--goldl);border-radius:12px}
+ #homeContent.vision #preparePair:hover{background:#f1d9a8;color:#13201d}
+ #calContent :is(.plan-open,.week-jump,.rrbtn,.edit-btn,#weekHits button):hover{background:var(--active-surface);color:var(--goldl);border-radius:12px}
 }
 @media print{.week-guide,.plan-open,.plan-time,.plan-missing,#preparePair{display:none!important}}
 
@@ -990,6 +1051,7 @@ button.log-row::after{content:"";width:7px;height:7px;justify-self:center;border
  html[data-large-ui] #homeContent.vision #prayerLabel{font-size:clamp(18px,5vw,22px)}
  html[data-large-ui] #homeContent.vision :is(.clockinfo,.listhead,.subtle,.helper,.surah small,.surah .plan-range,#preparePair small,.mu-source,.mu-chip){font-size:15px}
  html[data-large-ui] #homeContent.vision :is(.clockinfo b,.line,.tabs button,#preparePair strong){font-size:17px}
+ html[data-large-ui] #homeContent.vision #preparePair strong{font-size:17px}
  html[data-large-ui] #homeContent.vision .tabs.compact button{font-size:15px}
  html[data-large-ui] #homeContent.vision .titleBtn .surah strong{font-size:clamp(30px,3vw,35px)}
  html[data-large-ui] #muDetails .mu-table :is(th,td){font-size:15px;padding-inline:3px}

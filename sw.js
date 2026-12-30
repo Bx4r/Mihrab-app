@@ -1,5 +1,5 @@
 importScripts('./reminders.js','./notify-store.js');
-const CV = 'mihrab-v49-home';
+const CV = 'mihrab-v50-night';
 // Tell the requesting tab which app cache actually serves its offline requests.
 self.addEventListener('message',event=>{
   if(event.data==='mihrab:reading-cache')event.ports[0]?.postMessage(CV);

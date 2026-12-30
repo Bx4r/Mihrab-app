@@ -3361,7 +3361,7 @@ const MihrabScene=(()=>{
  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
  const reduced=MihrabMotion.reduce;
  const noMotion=()=>reduced.matches;
- const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pIcons=['dawn','sun','asr','dusk','moon'];
+ const pIcons=['dawn','sun','asr','dusk','moon'];
  const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
  const root=$('#homeContent');
  let mounted='',tabs=[],inks=[],rows=[],bar,marker,tickDigits=[],choices=[],frame=0,journey=null,current=null,goal=null,clockTarget=null,refreshAt=0,swiping=null;
@@ -3386,93 +3386,42 @@ const MihrabScene=(()=>{
 };
 const icon=n=>`<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="${paths[n]}"/></svg>`;
 
- // One continuous landscape. The foreground stays still as the light changes.
- const arch=`<svg viewBox="0 0 160 146" preserveAspectRatio="xMidYMax meet" fill="none" focusable="false" aria-hidden="true">
-   <defs>
-    <linearGradient id="mhRim" x2="0" y2="1">
-     <stop stop-color="#ffe7b0"/><stop offset=".65" stop-color="#d8b376"/><stop offset="1" stop-color="#d8b376" stop-opacity=".15"/>
-    </linearGradient>
-    <linearGradient id="mhSky" x2="0" y2="1">
-     <stop stop-color="#102733"/><stop offset=".72" stop-color="#244957"/><stop offset="1" stop-color="#6b8991"/>
-    </linearGradient>
-    <linearGradient id="mhLight" x2="0" y2="1">
-     <stop stop-color="#284550"/><stop offset=".46" stop-color="#628d91"/><stop offset=".83" stop-color="#e1bc89"/><stop offset="1" stop-color="#ffdd9e"/>
-    </linearGradient>
-    <linearGradient id="mhSunset" x2="0" y2="1">
-     <stop stop-color="#30384d"/><stop offset=".42" stop-color="#906264"/><stop offset=".76" stop-color="#e8985d"/><stop offset="1" stop-color="#ffd087"/>
-    </linearGradient>
-    <radialGradient id="mhGlow"><stop stop-color="#fff2b1" stop-opacity=".7"/><stop offset="1" stop-color="#ffcb69" stop-opacity="0"/></radialGradient>
-    <linearGradient id="mhDunes" x1="0" y1="0" x2="0" y2="1">
-     <stop stop-color="#41605b"/><stop offset="1" stop-color="#172d2d"/>
-    </linearGradient>
-    <linearGradient id="mhEnds">
-     <stop offset=".12" stop-color="white" stop-opacity="0"/><stop offset=".38" stop-color="white"/>
-     <stop offset=".62" stop-color="white"/><stop offset=".755" stop-color="white" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="mhFade" maskUnits="userSpaceOnUse" x="-164" y="0" width="488" height="151">
-     <rect x="-164" width="488" height="151" fill="url(#mhEnds)"/>
-    </mask>
-    <path id="mhWindow" d="M23 147V78C23 41 62 38 80 14 98 38 137 41 137 78V147Z"/>
-    <clipPath id="mhClip"><use href="#mhWindow"/></clipPath>
-    <path id="mhStar" d="M0-4Q.5-.4 3.5 0Q.5.4 0 4Q-.5.4-3.5 0Q-.5-.4 0-4"/>
-   </defs>
-   <g clip-path="url(#mhClip)">
-    <path fill="url(#mhSky)" d="M21 12h118v135H21z"/>
-    <path class="dawn" fill="url(#mhLight)" d="M21 12h118v135H21z"/>
-    <path class="dusk" fill="url(#mhSunset)" d="M21 12h118v135H21z"/>
-    <g class="sun">
-     <circle r="49" fill="url(#mhGlow)"/><circle r="16" fill="#fff1bf"/>
-     <g stroke="#ffe5b3" stroke-width=".65"><circle r="21" opacity=".7"/><circle r="27" opacity=".24"/></g>
-    </g>
-    <g class="luna" fill="#fff0bf">
-     <path d="M-3-17A17 17 0 1 0 17 4A15 15 0 0 1-3-17Z"/>
-     <use href="#mhStar" x="11" y="-12"/>
-     <circle cx="35" cy="-1" r=".9"/><circle cx="-34" cy="-3" r="1"/><circle cx="6" cy="26" r=".9"/>
-    </g>
-    <g fill="#fff4d2" fill-opacity=".74">
-     <use href="#mhStar" x="57" y="44"/><use href="#mhStar" x="114" y="57"/>
-     <circle cx="75" cy="33" r=".85"/><circle cx="43" cy="64" r=".95"/><circle cx="99" cy="43" r=".72"/>
-    </g>
-    <path d="M23 82Q42 79 74 99T137 85V146H23Z" fill="#293e44" opacity=".62"/>
-    <path d="M23 108C70 103 104 78 137 92V146H23Z" fill="#2f5053"/>
-   </g>
-   <g stroke="url(#mhRim)" stroke-linejoin="round">
-    <use href="#mhWindow" stroke-width="1.3"/>
-    <path d="M16 124V78C16 37 57 34 80 6 103 34 144 37 144 78V124" opacity=".65" stroke-width=".85"/>
-    <path d="M3 127V79C3 38 40 28 60 9M100 9C120 28 157 38 157 79V127" opacity=".24" stroke-width=".7"/>
-   </g>
-   <path fill="#f6d89a" d="M80 1l3 5-3 5-3-5Z"/>
-   <g mask="url(#mhFade)">
-    <path d="M-164 117Q-68 125 7 97C72 74 99 140 182 111T324 120V150H-164Z" fill="url(#mhDunes)"/>
-    <path d="M-164 117Q-68 125 7 97C72 74 99 140 182 111T324 120" stroke="#e6c284" stroke-width=".8" opacity=".8"/>
-    <path d="M-164 120Q-67 132 12 101C70 80 123 150 196 111" stroke="#ebd099" stroke-width=".6" opacity=".34"/>
-    <path d="M-164 138C-52 84 2 149 91 116S194 92 324 139V150H-164Z" fill="#243f40"/>
-    <path d="M-164 138C-52 84 2 149 91 116S194 92 324 139" stroke="#dcbc82" stroke-width=".7" opacity=".75"/>
-    <path d="M-164 142C-50 93 3 152 93 120S178 95 324 146M-164 146C-50 99 7 157 96 124S188 108 319 145" stroke="#8ba793" stroke-width=".65" opacity=".55"/>
-    <path d="M-164 115C-58 141-4 92 80 127S224 111 324 120V150H-164Z" fill="#13292a"/>
-    <path d="M-164 115C-58 141-4 92 80 127S224 111 324 120" stroke="#a68f66" stroke-width=".8"/>
-   </g>
-  </svg>`;
+ // A visual cue for the selected prayer, independent of the prayer time engine.
+ const arch=`<svg viewBox="0 0 360 166" preserveAspectRatio="xMidYMin meet" fill="none" focusable="false" aria-hidden="true">
+  <defs>
+   <linearGradient id="arcInk"><stop stop-color="#efbd81" stop-opacity=".15"/><stop offset=".5" stop-color="#ffd79e"/><stop offset="1" stop-color="#efbd81" stop-opacity=".15"/></linearGradient>
+   <radialGradient id="disc"><stop stop-color="#fff4cf"/><stop offset="1" stop-color="#f5bb79"/></radialGradient>
+   <path id="orbitStar" d="M0-4Q0 0 3 0Q0 0 0 4Q0 0-3 0Q0 0 0-4Z"/>
+  </defs>
+  <path d="M3 157 A177 149 0 0 1 357 157" stroke="url(#arcInk)" stroke-dasharray="1 6" stroke-width="4" opacity=".68"/>
+  <path d="M10 157 A170 142 0 0 1 350 157" stroke="url(#arcInk)"/>
+  <path d="M3 158H17 M343 158H357M180 8l3 7-3 7-3-7Z" stroke="#deb883" stroke-width=".7" fill="#e9c68c"/>
+  <g fill="#fde1b2">
+   <use href="#orbitStar" x="43" y="39"/><use href="#orbitStar" x="327" y="53"/>
+   <use href="#orbitStar" x="277" y="75" opacity=".7"/><use href="#orbitStar" x="62" y="96" opacity=".7"/>
+   <circle cx="60" cy="25" r=".9"/><circle cx="310" cy="32" r=".9"/>
+  </g>
+  <g class="sun">
+   <circle r="18" fill="#f8bc72" opacity=".10"/><circle r="14" stroke="#f8bc72" opacity=".65" stroke-width=".8"/>
+   <circle r="10.5" fill="url(#disc)"/>
+  </g>
+  <g class="luna" fill="#ffdfa7"><path d="M-4-13A14 14 0 1 0 13 5A13 13 0 0 1-4-13Z"/><use href="#orbitStar" x="7" y="-7"/></g>
+ </svg>`;
  let paintHeavens=()=>{};
  function bindArch(){
-  const layer=cls=>root.querySelector('#horizon .'+cls);
-  const sun=layer('sun'),moon=layer('luna'),dawn=layer('dawn'),dusk=layer('dusk');
+  const orbit=$('#horizon'),sun=orbit.querySelector('.sun'),moon=orbit.querySelector('.luna');
+  function at(angle){
+   return 'translate('+(180+170*Math.cos(angle))+' '+(157-142*Math.sin(angle))+')'
+  }
   paintHeavens=phase=>{
-   const light=Math.min(phase,1),night=smooth(phase-1);
-   sun.setAttribute('transform',`translate(${65+22*light} ${67+29*light+42*night})`);
-   moon.setAttribute('transform',`translate(78 ${141-70*night})`);
+   const dusk=Math.min(phase,1),night=smooth(phase-1);
+   sun.setAttribute('transform',at(.56+2.04*dusk+.55*night));
+   moon.setAttribute('transform',at(.14+.55*night));
    sun.style.opacity=1-night;
    moon.style.opacity=night;
-   dawn.style.opacity=1-smooth(light);
-   dusk.style.opacity=smooth(light)*(1-night);
+   orbit.style.setProperty('--dusk',smooth(dusk)*(1-night));
+   orbit.style.setProperty('--dawn',1-smooth(dusk));
   };
- }
-
- function jewel(n){
-  return `<span class="gem" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round">
-   <path d="M24 2 30 8H40V18L46 24 40 30V40H30L24 46 18 40H8V30L2 24 8 18V8H18Z" stroke-opacity=".64" fill="currentColor" fill-opacity=".045"/>
-   <circle cx="24" cy="24" r="15" stroke-opacity=".25"/>
-  </svg><span>${ar(n)}</span></span>`
  }
 
  function paintSelection(){
@@ -3614,7 +3563,7 @@ const icon=n=>`<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="${
   btn.onclick=()=>{reroll(di,si);MihrabMotion.animate(btn.querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(-180deg)'}],{duration:250})};
   const result=RAKAHS.map((r,i)=>{
    const item=slot[r],done=!!record?.[r],rk=i?'الثانية':'الأولى',label=item?.n?esc(item.label):'اختر سورة';
-   return `<div class="row${done?' done':''}"><button type="button" class="titleBtn" onclick="${item?.n?'MihrabQuran.openReading':'openSurPick'}(${di},${si},'${r}')" aria-label="الركعة ${rk}، ${label}">${jewel(i+1)}<span class="surah"><small>الركعة ${rk}${SAJDAH.has(item?.n)?' · سجدة':''}</small><strong>${item?.n?PrayerPlan.title(item):label}${icon('left')}</strong></span></button>
+   return `<div class="row${done?' done':''}"><button type="button" class="titleBtn" onclick="${item?.n?'MihrabQuran.openReading':'openSurPick'}(${di},${si},'${r}')" aria-label="الركعة ${rk}، ${label}"><span class="surah"><small>الركعة ${rk}${SAJDAH.has(item?.n)?' · سجدة':''}</small><strong>${item?.n?PrayerPlan.title(item):label}${icon('left')}</strong></span></button>
    ${slot.locked?'':`<button type="button" class="edit" onclick="openSurPick(${di},${si},'${r}')" aria-label="تغيير قراءة الركعة ${rk}">${icon('edit')}</button>`}
    ${!tomorrow&&item?.n?`<button type="button" class="check read-confirm" data-rk="${r}" aria-pressed="${done}" aria-label="${done?'إلغاء تأكيد':'تأكيد'} قراءة ${label}، الركعة ${rk}" onclick="toggleReadingCheck(${di},${si},'${r}')">${icon('check')}</button>`:''}</div>`
   }).join('');

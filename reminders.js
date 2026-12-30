@@ -68,6 +68,18 @@ function civil(time=Date.now()){
 function start(day){return Date.UTC(day.y,day.m-1,day.d)-10800000;}
 function key(day){return `${day.y}-${String(day.m).padStart(2,'0')}-${String(day.d).padStart(2,'0')}`;}
 function shift(day,n){return civil(start(day)+n*86400000);}
+// Keys refer to the prayer's Riyadh civil day, even if its iqama falls after midnight.
+function iqamaDay(s){
+  if(typeof s!=='string'||!/^(?:19|20|21)\d\d-\d\d-\d\d$/.test(s))return null;
+  const [y,m,d]=s.split('-').map(Number),day={y,m,d};
+  return key(civil(start(day)))===s?day:null;
+}
+function mosqueFriday(day,p){return p==='dhuhr'&&new Date(Date.UTC(day.y,day.m-1,day.d)).getUTCDay()===5;}
+function validIqamaOverride(id,minutes){
+  if(typeof id!=='string'||!Number.isInteger(minutes)||minutes<0||minutes>90)return false;
+  const [s,p,...rest]=id.split('|'),day=iqamaDay(s);
+  return !!day&&!rest.length&&prayers.includes(p)&&!mosqueFriday(day,p);
+}
 function times(config,day){
   const date=`${day.d}-${day.m}-${day.y}`;
   const valid=t=>prayers.every(p=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t?.[p]||''));
@@ -75,12 +87,14 @@ function times(config,day){
   if(config.prayerDate===date&&valid(config.rawPrayerTimes)){raw=config.rawPrayerTimes;source=config.prayerSource||'api';}
   else if(validCoords(config.coords)){raw=calcLocalPrayerTimes(new Date(day.y,day.m-1,day.d,12),config.coords.lat,config.coords.lon);source='local';}
   else return [];
-  const friday=new Date(Date.UTC(day.y,day.m-1,day.d)).getUTCDay()===5;
+  const dateKey=key(day);
   return prayers.map(p=>{
     const [h,m]=raw[p].split(':').map(Number);
     const adhan=start(day)+(h*60+m+bounded(config.timeOffset,-180,180,0)+bounded(config.perPrayerOffset?.[p],-180,180,0))*60000;
-    const delay=bounded(config.iqamaMinutes?.[p],0,90,15);
-    return {prayer:p,label:friday&&p==='dhuhr'?'الجمعة':labels[p],day:key(day),adhan,iqama:friday&&p==='dhuhr'?null:adhan+delay*60000,source};
+    const friday=mosqueFriday(day,p),id=dateKey+'|'+p,temporary=config.iqamaOverrides?.[id];
+    const overridden=validIqamaOverride(id,temporary);
+    const delay=overridden?temporary:bounded(config.iqamaMinutes?.[p],0,90,15);
+    return {prayer:p,label:friday?'الجمعة':labels[p],day:dateKey,adhan,iqama:friday?null:adhan+delay*60000,source,overridden};
   });
 }
 function events(config,now=Date.now()){
@@ -96,7 +110,7 @@ function events(config,now=Date.now()){
   return out.sort((a,b)=>a.at-b.at);
 }
 function next(config,after=Date.now()){return events(config,after).find(e=>e.at>after)||null;}
-const api={prayers,labels,settings,civil,start,key,shift,times,events,next,calculate:calcLocalPrayerTimes,bounded};
+const api={prayers,labels,settings,civil,start,key,shift,iqamaDay,mosqueFriday,validIqamaOverride,times,events,next,calculate:calcLocalPrayerTimes,bounded};
 root.MihrabReminders=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 

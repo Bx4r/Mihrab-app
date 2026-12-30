@@ -43,6 +43,19 @@ body.mushaf-active #pg-quran.active{position:fixed;inset:0;height:100dvh;min-hei
 .pair-step strong{font:600 15px/1.6 var(--ui);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .paired .pair-step[aria-pressed=true]{background:var(--active-surface);color:var(--goldl);border-color:var(--rule)}
 .pair-step:focus-visible{outline:2px solid var(--goldl);outline-offset:-3px}
+.ramadan-reading .pair-step:enabled{color:var(--goldl);background:var(--active-surface);border-color:var(--rule)}
+.ramadan-reading .pair-step:disabled{opacity:.48;cursor:default}
+.ramadan-reading .pair-time strong{flex:none}
+.ramadan-reading .pair-time span,.ramadan-reading .mushaf-excerpt-progress{
+ display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.ramadan-reading .mushaf-excerpt-progress::before{content:none}
+/* Page errors and loading messages occupy the context line, never the verses. */
+.ramadan-reading .mushaf-status{
+ top:calc(var(--safe-top) + var(--gutter));bottom:auto;inset-inline:0;padding:0;
+ height:var(--context-size);line-height:var(--context-size);font-size:clamp(11px,3vw,13px);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
 @media(max-height:495px){
  .mushaf-reader.paired{--context-size:21px}
  .pair-time,.pair-step{font-size:11px}
@@ -130,7 +143,16 @@ html[data-motion-input=keyboard] .mushaf-stage:focus-visible{outline:2px solid v
   height:calc(var(--dock-size) - 8px);border:none;border-radius:16px;background:transparent;
   color:var(--text2);font:12px/1.5 var(--ui);cursor:pointer;padding:0 1px;white-space:nowrap
 }
-.mushaf-app-tab:nth-child(3){grid-column:4}
+/* The live folio acts as the middle icon when the five routes are visible. */
+.mushaf-reader[data-page]:not(.paired) .mushaf-app-tab[data-destination=quran] .ni-icon{visibility:hidden}
+.mushaf-reader[data-page]:not(.paired):not(.mushaf-controls-hidden) .mushaf-page-badge{
+  --seal:min(34px,calc(var(--dock-size) - 18px));
+  bottom:calc(var(--dock-base) + (var(--dock-size) - var(--seal)) / 2 + 10px);
+}
+.mushaf-reader[data-page]:not(.paired) .mushaf-app-tab[data-destination=quran]{justify-content:flex-end;gap:0}
+.mushaf-reader[data-page]:not(.paired) .mushaf-app-tab[data-destination=quran] span:last-child{line-height:1.35}
+.mushaf-reader[data-page]:not(.paired):not(.mushaf-controls-hidden) .mushaf-page-form{inset-inline:-6px}
+.mushaf-reader[data-page]:not(.paired):not(.mushaf-controls-hidden) .mushaf-folio{font-size:13px}
 .mushaf-app-tab .ni-icon svg{width:21px;height:21px}
 .mushaf-app-tab[aria-current=page]{color:var(--goldl);background:var(--active-surface,var(--card2))}
 .mushaf-page-badge{
@@ -236,7 +258,7 @@ html[data-motion-input=keyboard] .mushaf-stage:focus-visible{outline:2px solid v
    transition:transform var(--motion-state) var(--ease-drawer),opacity 160ms var(--ease-out),background-color 160ms ease;
  }
  .mushaf-controls-hidden .mushaf-app-tab:nth-child(-n+2){transform:translateX(-14px)}
- .mushaf-controls-hidden .mushaf-app-tab:nth-child(n+3){transform:translateX(14px)}
+ .mushaf-controls-hidden .mushaf-app-tab:nth-child(n+4){transform:translateX(14px)}
  html:not([data-motion-input=keyboard]) .mushaf-page-badge::before,html:not([data-motion-input=keyboard]) .mushaf-page-badge::after{
    transition:opacity 150ms var(--ease-out),transform 200ms var(--ease-out)
  }
@@ -252,4 +274,139 @@ html[data-motion-input=keyboard] .mushaf-stage:focus-visible{outline:2px solid v
 }
 @media(prefers-reduced-motion:reduce){
  .mushaf-toolbar,.mushaf-app-nav{transition:opacity 100ms ease,visibility 100ms!important}
+}
+/* Saving is part of the existing title, with its full area as a touch target. */
+.mushaf-title{position:relative;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.q-mark-heading{display:flex;align-items:center;justify-content:center;gap:5px}
+.q-mark-heading h1{min-width:0}
+.q-mark-save{display:flex;align-items:center;justify-content:center;flex:none;padding:0;background:none;border:none;color:var(--goldl);cursor:pointer}
+.q-mark-save svg{width:19px;height:19px}
+.q-mark-save:after{content:"";position:absolute;inset:0;border-radius:12px}
+.q-mark-save:focus-visible:after{outline:2px solid var(--goldl)}
+.q-mark-save.is-saved svg{fill:currentColor}
+.q-mark-save[hidden],.q-library-dialog [hidden],.q-mark-dialog [hidden],.reviewing .mushaf-app-tab{display:none!important}
+.mushaf-reader.reviewing .mushaf-app-nav{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:4px}
+.reviewing .q-review-return,.reviewing .q-mark-done{
+ color:var(--goldl);background:var(--card);border:1px solid var(--border);
+ padding:4px;min-height:44px;min-width:0;border-radius:14px;font:600 14px/1.5 var(--ui);cursor:pointer
+}
+.reviewing .q-review-return{grid-column:3}
+.q-mark-caption{display:flex;align-items:center;justify-content:center;min-width:0}
+.q-mark-caption .mushaf-excerpt-progress{flex:none;max-width:100%}
+.mushaf-excerpt .q-mark-caption p{min-width:0;white-space:nowrap}
+#qMarks,.q-mark-dialog{color:var(--text);font:500 15px/1.65 var(--ui)}
+#qMarksButton,#qMarks button,.q-mark-dialog button{
+ min-height:44px;display:inline-flex;gap:7px;justify-content:center;align-items:center;
+ background:none;color:var(--goldl);border:0;border-radius:13px;font:600 14px/1.6 var(--ui);padding:6px 12px;
+ cursor:pointer;touch-action:manipulation
+}
+#qMarksButton{
+ display:flex;justify-content:flex-start;width:100%;gap:10px;margin-block:16px 12px;
+ padding:12px 16px;border:1px solid #dfbf8342;background:linear-gradient(110deg,#1c2a2b,#222c2b);
+ font-size:16px
+}
+#qMarksButton svg{width:21px;height:21px}
+#qMarksButton:after{content:"‹";margin-inline-start:auto;font:24px/1 var(--ui)}
+.q-marks-head,.q-mark-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.q-marks-head{margin-block:16px 4px}
+.q-marks-head h1,.q-mark-dialog h2{font:600 clamp(18px,5.5vw,23px)/1.65 var(--ui);margin:0}
+#qMarks .q-mark-index{padding-inline:5px}
+.q-mark-hint{font:400 14px/1.8 var(--ui);color:var(--text2);margin:8px 0 14px}
+#qMarkFilter,#qMarkName{
+ appearance:none;width:100%;min-width:0;min-height:48px;background:var(--bg);border:1px solid #68726f;
+ border-radius:13px;padding:8px 12px;font:400 16px/1.6 var(--ui);color:var(--text)
+}
+#qMarkFilter::placeholder,#qMarkName::placeholder{color:#b3babb}
+#qMarkRows{display:grid;gap:12px}
+.q-mark-card{border-radius:18px;border:1px solid var(--border);background:linear-gradient(130deg,#182024,#1c2829);padding:0 15px}
+#qMarks .q-mark-open{width:100%;text-align:start;justify-content:space-between;padding:14px 0;gap:14px}
+.q-mark-detail{display:grid;min-width:0;overflow-wrap:anywhere;font-weight:400;color:var(--text2);gap:3px}
+.q-mark-detail strong{font:600 18px/1.55 var(--ui);color:var(--text)}
+.q-mark-detail small{font-size:13px;color:var(--goldl)}
+.q-mark-arrow{font:24px/1 var(--ui)}
+.q-mark-card .q-mark-actions{border-top:1px solid var(--border);padding:7px 0}
+#qMarks .q-mark-done{border:1px solid #e4c38240}
+#qMarks .q-mark-done[aria-pressed=true],.reviewing .q-mark-done[aria-pressed=true]{color:#b5e4ca;background:#22433a;border-color:#88c1a675}
+.q-mark-done[aria-pressed=true]:before{content:"✓";margin-inline-end:3px}
+.q-mark-dialog{
+ position:fixed;margin:auto;inset:0;border:1px solid #ddbe8254;border-radius:23px;background:linear-gradient(145deg,#203536,var(--card) 70%);
+ width:min(92vw,420px);max-width:none;max-height:calc(var(--visible-height,100dvh) - 18px);overflow:auto;
+ overscroll-behavior:contain;padding:20px;color:var(--text);text-align:start
+}
+.q-mark-dialog::backdrop{background:#060c0dd4}
+.q-mark-dialog .q-mark-summary{color:var(--goldl);margin:6px 0 16px;font-size:15px}
+.q-mark-dialog label{display:block;margin-bottom:6px;color:var(--text2);font-size:14px}
+.q-mark-dialog .q-mark-actions{margin-top:16px}
+.q-mark-dialog .q-mark-actions button{flex:1;border:1px solid var(--border);min-height:48px}
+.q-mark-dialog .q-mark-actions .q-mark-primary{color:#172224;background:linear-gradient(110deg,#d9bd83,#ecd6ac);border:0}
+.q-mark-dialog .q-mark-remove{color:#ffc2aa;margin:6px auto 0}
+.q-mark-dialog form>.q-mark-remove{display:flex}
+.q-mark-error{color:#ffbcab;font-size:14px;padding:10px 0}
+.q-mark-error:empty{display:none}
+:is(.q-mark-dialog,#qMarks,.reviewing) :is(button,input):focus-visible,#qMarksButton:focus-visible{outline:2px solid var(--goldl);outline-offset:2px}
+@media(max-width:374px){
+ .q-mark-save svg{width:16px;height:16px}
+ .q-mark-heading{gap:2px}
+ .reviewing .q-mark-done,.reviewing .q-review-return{font-size:13px}
+ .q-mark-dialog{padding:15px}
+ #qMarkFilter{font-size:16px}
+}
+@media(hover:hover){
+ #qMarksButton:hover,.q-mark-card:hover{border-color:var(--goldd)}
+ .q-mark-save:hover svg{fill:#d6b87755}
+ #qMarks .q-mark-edit:hover,.q-mark-dialog button:hover{background-color:#ffffff09}
+}
+
+/* Session-only reading comfort. No changes to the sheet, stage or page insets. */
+@media(max-width:409px){
+ #quranContent .mushaf-zoom-tool{display:none}
+}
+@media(max-width:359px){
+ #qReader .mushaf-zoom-tool{display:none}
+}
+.mushaf-tools .mushaf-sun{position:relative}
+.mushaf-reader .mushaf-sun[data-screen=active]{color:var(--goldl);background:var(--active-surface)}
+.mushaf-sun:is([data-screen=active],[data-screen=denied],[data-screen=lost],[data-screen=failed])::after{
+ content:"";position:absolute;inset:6px auto auto 6px;width:7px;height:7px;border-radius:50%;
+ background:#f0a98a;box-shadow:0 0 0 2px var(--card)
+}
+.mushaf-sun[data-screen=active]::after{background:#97d9b4}
+.screen-sheet{
+ position:fixed;inset:0;box-sizing:border-box;width:min(92vw,420px);max-width:none;
+ margin:auto;max-height:calc(var(--visible-height,100dvh) - 20px);overflow:auto;overscroll-behavior:contain;
+ padding:clamp(14px,4vw,22px);background:linear-gradient(145deg,#203332,var(--card) 62%);
+ color:var(--text);border:1px solid #dbc39166;border-radius:23px;text-align:start;font:500 16px/1.65 var(--ui)
+}
+.screen-sheet::backdrop{background:#040707c9}
+.screen-sheet header,.screen-sheet button{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.screen-sheet h2{margin:0;font:600 20px/1.65 var(--ui)}
+.screen-sheet button{
+ appearance:none;margin:0;min-height:44px;min-width:44px;font:600 16px/1.7 var(--ui);
+ cursor:pointer;touch-action:manipulation;background:none;border:none;border-radius:14px;color:var(--goldl);text-align:start
+}
+.screen-sheet .screen-close{font-size:14px;justify-content:center}
+.screen-sheet .screen-switch,.screen-sheet .screen-zoom{
+ width:100%;margin-top:12px;border:1px solid var(--border2);background:var(--bg);
+ color:var(--text);padding:12px 13px
+}
+.screen-sheet .screen-zoom{justify-content:center;color:var(--goldl)}
+.screen-zoom svg{width:21px;height:21px}
+.screen-switch .tslider{position:relative;flex:none;width:42px;height:23px;border-color:#899491;background:#334240}
+.screen-switch .tslider::before{background:#e0e8e6}
+.screen-switch[aria-checked=true] .tslider{background:var(--goldl);border-color:var(--goldl)}
+.screen-switch[aria-checked=true] .tslider::before{transform:translate(19px,-50%);background:#101914}
+.screen-switch[aria-disabled=true]{cursor:default}
+.screen-switch[aria-disabled=true] .tslider{opacity:.6}
+.screen-sheet .screen-state{margin:11px 4px 3px;font:500 15px/1.75 var(--ui);color:var(--text2)}
+.screen-switch[aria-checked=true]+.screen-state{color:#ade1c4}
+.screen-sheet button:focus-visible,.mushaf-sun:focus-visible{outline:2px solid var(--goldl);outline-offset:1px}
+.ui-pref{min-height:48px;gap:14px}
+.ui-pref .toggle input{position:absolute;inset:-11px 0;width:100%;height:45px;margin:0}
+.ui-pref .tslider{pointer-events:none}
+html[data-large-ui] .screen-sheet .screen-switch{font-size:18px}
+html[data-large-ui] .screen-sheet .screen-state{font-size:17px}
+html[data-high-contrast] .screen-sheet{background:#080d0e;border-color:#eddaa2}
+html[data-high-contrast] .screen-sheet :is(button,.screen-state){border-color:#acbaba;color:#fff}
+@media(prefers-reduced-motion:reduce){
+ .screen-switch .tslider,.screen-switch .tslider::before,.ui-pref .tslider,.ui-pref .tslider::before{transition:none}
 }

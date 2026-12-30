@@ -1,10 +1,10 @@
 importScripts('./reminders.js','./notify-store.js');
-const CV = 'mihrab-v37-reading-readiness';
+const CV = 'mihrab-v47-iqama-day';
 // Tell the requesting tab which app cache actually serves its offline requests.
 self.addEventListener('message',event=>{
   if(event.data==='mihrab:reading-cache')event.ports[0]?.postMessage(CV);
 });
-const STATIC = ['./mihrab.css','./mushaf.js','./mushaf.css','./quran/pages.json','./quran/pages-v1/001.bin','./licenses/mushaf-pages.txt','./quran.js','./quran.css','./quran/uthmani.xml','./quran/search.xml','./quran/hafs.woff2','./quran/source.json','./licenses/quran-source.txt','./', './index.html', './manifest.json', './icon.svg','./icon-192.png','./icon-512.png','./reminders.js','./notify-store.js','./push-config.json','./fonts.css',"./fonts/font-0.ttf","./fonts/font-1.ttf","./fonts/font-2.ttf","./fonts/font-3.ttf","./fonts/font-4.ttf","./fonts/font-5.ttf"];
+const STATIC = ['./backup.js','./adhkar.js','./adhkar.css','./ramadan-time.js','./ramadan-plan.js','./ramadan.js','./ramadan.css','./mihrab.css','./mushaf.js','./mushaf.css','./quran/pages.json','./quran/pages-v1/001.bin','./licenses/mushaf-pages.txt','./quran.js','./quran.css','./quran/uthmani.xml','./quran/search.xml','./quran/hafs.woff2','./quran/source.json','./licenses/quran-source.txt','./', './index.html', './manifest.json', './icon.svg','./icon-192.png','./icon-512.png','./reminders.js','./notify-store.js','./push-config.json','./fonts.css',"./fonts/font-0.ttf","./fonts/font-1.ttf","./fonts/font-2.ttf","./fonts/font-3.ttf","./fonts/font-4.ttf","./fonts/font-5.ttf"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CV).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));
 });

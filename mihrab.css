@@ -176,61 +176,111 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 #homeContent.vision svg{display:block}#homeContent.vision svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #homeContent.vision [hidden]{display:none!important}
 #homeContent.vision .wrap{width:min(1120px,91%);margin-inline:auto}
-#homeContent.vision #hero{height:clamp(414px,51svh,530px);position:relative;background:var(--bg);touch-action:pan-y}
-#homeContent.vision #horizon{position:absolute;inset:0;overflow:hidden;z-index:0;direction:ltr;pointer-events:none}
-#homeContent.vision #horizon>svg{width:100%;height:100%;position:absolute;inset:0;transform:translateZ(0);contain:strict}
-#homeContent.vision .dusk,#homeContent.vision .dawn,#homeContent.vision .sun{opacity:0}
-#homeContent.vision .sun,#homeContent.vision .luna,#homeContent.vision .sunpath,#homeContent.vision .moonpath{transform-box:view-box}
-#homeContent.vision .glint{animation:mh-shimmer 3.6s ease-in-out infinite alternate}
-@keyframes mh-shimmer{from{opacity:.22;transform:translateX(-3px)}to{opacity:.95;transform:translateX(3px)}}
-#homeContent.vision .spark{animation:mh-blink 4s ease-in-out infinite alternate}#homeContent.vision .clouds{animation:mh-drift 33s linear infinite alternate}
-@keyframes mh-blink{0%,22%{opacity:.2}85%,100%{opacity:1}}
-@keyframes mh-drift{to{transform:translateX(5%)}}
-@keyframes mh-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#homeContent.vision .place,#homeContent.vision .meta,#homeContent.vision .pair,#homeContent.vision .heading,#homeContent.vision .clockinfo,#homeContent.vision nav,#homeContent.vision .qhead,#homeContent.vision .drow,#homeContent.vision .end{display:flex;align-items:center}
+/* A single prayer card. The arch scales with the face, without measuring the viewport in JS. */
+#homeContent.vision #hero{
+ display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);align-items:center;
+ position:relative;isolation:isolate;touch-action:pan-y;
+ --face:radial-gradient(ellipse at 24% 100%,#33504b50,transparent 64%),linear-gradient(112deg,#1b292e,#172125 58%,#1b2425);
+ --rim:1px solid #debf812e;
+}
+#homeContent.vision #skyText{
+ display:grid;position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) 37%;
+ grid-template-areas:"clock arch" "times arch";align-items:center;
+ padding:21px 18px 20px;min-height:194px;
+}
+#homeContent.vision #horizon{
+ grid-area:arch;place-self:stretch;display:grid;place-items:center;pointer-events:none;
+ direction:ltr;position:relative;isolation:isolate;background:radial-gradient(ellipse closest-side,#e6b36a17,transparent)
+}
+#homeContent.vision #horizon svg{
+ position:absolute;width:100%;height:100%;max-width:204px;inset:0;margin:auto;overflow:visible;
+ mask-image:linear-gradient(#000 72%,transparent 99%)
+}
+#homeContent.vision .clockFace{
+ grid-area:clock;display:grid;justify-items:center;align-self:end;text-align:center;
+}
+#homeContent.vision #prayerLabel{
+ color:var(--light);font:600 clamp(16px,1.55vw,19px)/1.6 var(--ui);margin:0;text-wrap:balance
+}
+#homeContent.vision .clock{
+ display:flex;align-items:center;justify-content:center;font:400 clamp(56px,5.85vw,69px)/1.1 'Cairo',sans-serif;
+ direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fffaf1;
+}
+#homeContent.vision .clock i{display:flex;height:.37em;width:.24em;flex-direction:column;align-items:center;justify-content:space-between}
+#homeContent.vision .clock i:before,#homeContent.vision .clock i:after{content:'';width:.068em;height:.068em;background:#ddc28c;border-radius:50%}
+#homeContent.vision .clock span{flex:none;width:.56em;display:grid;place-content:center;height:1.2em;text-align:center}
+#homeContent.vision .clockinfo{
+ grid-area:times;display:flex;align-self:start;justify-content:center;align-items:center;
+ margin-top:9px;font-size:14px;line-height:1.6;color:#bdc9c9;font-variant-numeric:tabular-nums
+}
+#homeContent.vision .clockinfo span{display:flex;align-items:baseline;gap:8px;padding-inline:14px;white-space:nowrap}
+#homeContent.vision .clockinfo span+span{border-inline-start:1px solid #f1d49b42}
+#homeContent.vision .clockinfo b{color:#fff4db;font-size:16px;font-weight:600;direction:rtl;unicode-bidi:isolate}
+#homeContent.vision #skyText.no-times{grid-template-areas:"clock arch"}
+#homeContent.vision .no-times .clockFace{align-self:center}
+#homeContent.vision .verse{text-align:center;padding:15px 20px;text-wrap:balance}
+#homeContent.vision .verse q{font:400 clamp(27px,2.65vw,34px)/1.65 MihrabQuranHafs,serif;color:#f5ead7;quotes:"﴿" "﴾"}
+#homeContent.vision .verse q:before,#homeContent.vision .verse q:after{color:var(--gold);margin:0 4px}
+#homeContent.vision .flank{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--light)}
+#homeContent.vision .flank:before,#homeContent.vision .flank:after{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,#d9b6789e)}
+#homeContent.vision .flank:before{transform:rotate(180deg)}
+@media(min-width:960px){
+ #homeContent.vision #hero{background:var(--face);border:var(--rim);border-radius:25px}
+ #homeContent.vision #horizon{margin:-10px -10px -20px}
+ #homeContent.vision .verse{padding-inline:12px 34px}
+}
+@media(max-width:959px){
+ #homeContent.vision #hero{display:block}
+ #homeContent.vision #skyText{
+  grid-template-areas:"clock arch" "times times";grid-template-columns:minmax(0,1fr) 35%;
+  padding:0 clamp(12px,4vw,26px);min-height:0;background:var(--face);border:var(--rim);border-radius:21px
+ }
+ #homeContent.vision .clockFace{min-height:clamp(104px,29vw,130px);align-content:center;padding:12px 0 10px}
+ #homeContent.vision #prayerLabel{font-size:clamp(14px,3.95vw,18px)}
+ #homeContent.vision .clock{font-size:clamp(37px,11.7vw,57px)}
+ #homeContent.vision #horizon{margin:3px 0 -4px}
+ #homeContent.vision .clockinfo{min-height:47px;border-top:1px solid #dcc18d29;margin:0;gap:0;font-size:13px}
+ #homeContent.vision .clockinfo span{flex:1;justify-content:center;padding-inline:3px;gap:7px}
+ #homeContent.vision .clockinfo b{font-size:15px}
+ #homeContent.vision .verse{padding:13px 0 0}
+ #homeContent.vision .verse q{font-size:clamp(22px,6vw,29px);line-height:1.55}
+ #homeContent.vision .flank{font-size:12px}
+}
+@media(max-width:359px){
+ #homeContent.vision .clockinfo{font-size:12px;min-height:43px}
+ #homeContent.vision .clockinfo b{font-size:14px}
+ #homeContent.vision .clockinfo span{gap:4px}
+ #homeContent.vision .verse{padding-top:9px}
+ #homeContent.vision .verse q{font-size:21px}
+}
+#homeContent.vision .place,#homeContent.vision .meta,#homeContent.vision .pair,#homeContent.vision .heading,#homeContent.vision nav,#homeContent.vision .qhead,#homeContent.vision .drow,#homeContent.vision .end{display:flex;align-items:center}
 #homeContent.vision .indicator{position:absolute;left:0;top:0;background:#e1ca9c16;border-radius:24px;border:1px solid var(--gline);pointer-events:none;transition:width .24s var(--out),transform .26s var(--out);height:100%}
-#homeContent.vision #skyText{position:absolute;inset-inline:0;top:calc(27.2% + var(--top)*.5);display:grid;justify-items:center;text-shadow:0 3px 10px #0510174a;animation:mh-appear .48s var(--out) both}
-#homeContent.vision #prayerLabel,#homeContent.vision .flank{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--light);font-size:18px;font-weight:600}
-#homeContent.vision .flank:before,#homeContent.vision .flank:after,#homeContent.vision #prayerLabel:before,#homeContent.vision #prayerLabel:after{content:"";width:51px;height:7px;background:linear-gradient(90deg,transparent,var(--gold)) center left/96% 1px no-repeat,conic-gradient(from 45deg,var(--gold) 0 100%) right center/6px 6px no-repeat;clip-path:polygon(0 42%,88% 42%,94% 0,100% 50%,94% 100%,88% 58%,0 58%)}
-#homeContent.vision .flank:before,#homeContent.vision #prayerLabel:before{transform:rotate(180deg)}
-#homeContent.vision .clock{font-size:clamp(78px,10.1svh,102px);font-weight:300;display:flex;align-items:center;justify-content:center;direction:ltr;font-variant-numeric:tabular-nums;height:1.17em;color:#fff8e9;line-height:1;margin:1px 0 11px;letter-spacing:-.012em}
-#homeContent.vision .clock i{display:flex;height:.39em;width:.255em;flex-direction:column;align-items:center;justify-content:space-between}
-#homeContent.vision .clock i:before,#homeContent.vision .clock i:after{content:'';width:.061em;height:.061em;background:#dfc391;border-radius:50%}
-#homeContent.vision .clock span{width:.525em;display:grid;place-items:center;overflow:hidden;height:1.13em}
-#homeContent.vision .clock b{font-weight:inherit;grid-area:1/1;font-variant-numeric:tabular-nums}
-#homeContent.vision .clockinfo{text-shadow:0 1px 5px #091820,0 2px 10px #091820;gap:22px;color:#d7dddb;font-size:15px;line-height:1.5}
-#homeContent.vision .clockinfo b{font-weight:600;color:#fff5db;display:inline-block;margin-right:5px;direction:ltr}
-#homeContent.vision .clockinfo em{border-left:1px solid #e7cf9f75;height:14px}
-#homeContent.vision .verse{position:absolute;bottom:2.5%;inset-inline:0;text-align:center;text-shadow:0 1px 5px #080f13,0 1px 16px #080f13}
-#homeContent.vision .verse q{font:400 clamp(28px,3.9svh,38px)/1.48 MihrabQuranHafs,serif;color:#f5ead7;quotes:"﴿" "﴾"}
-#homeContent.vision .verse q:before,#homeContent.vision .verse q:after{color:var(--gold);margin:0 6px}
-#homeContent.vision .flank{gap:9px;font-size:12px;color:var(--gold);font-weight:500}
-#homeContent.vision .flank:before,#homeContent.vision .flank:after{width:37px;height:6px}
-#homeContent.vision #home{display:grid;grid-template-columns:1.38fr 1fr;gap:clamp(32px,5vw,76px);padding-top:23px;align-items:start;animation:mh-appear .36s .08s var(--out) both}
+#homeContent.vision #home{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);padding-top:23px;align-items:start}
 #homeContent.vision .heading{justify-content:space-between;margin-bottom:14px;min-height:39px}
 #homeContent.vision h1,#homeContent.vision h2,#homeContent.vision h3,#homeContent.vision strong{font-weight:600}
 #homeContent.vision h2{font-size:21px;letter-spacing:-.25px}
-#homeContent.vision .subtle{color:var(--light);font-size:13px;font-weight:600;gap:7px;min-height:39px;padding:0 4px}
+#homeContent.vision .subtle{color:var(--light);font-size:13px;font-weight:600;gap:7px;min-height:44px;padding:0 4px}
 #homeContent.vision .subtle .i{width:17px;height:17px}
 #homeContent.vision .tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border:1px solid var(--border);background:#181e21;border-radius:17px;margin-bottom:12px;isolation:isolate}
-#homeContent.vision .tabs button{height:42px;font-weight:600;color:#b8c3c7;gap:9px;font-size:15px}
+#homeContent.vision .tabs button{min-height:44px;font-weight:600;color:#b8c3c7;gap:9px;font-size:15px}
 #homeContent.vision .tabs .i{width:19px;height:19px}
 #homeContent.vision .tabs .indicator{transition:none}
 #homeContent.vision .tabs .ink{pointer-events:none;color:#1b1c1a;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:inherit;clip-path:inset(0 100% 0 0)}
 #homeContent.vision .tabs .indicator{z-index:-1;top:5px;height:calc(100% - 10px);border-radius:12px;background:linear-gradient(115deg,#e5ce9f,#d2b77e);box-shadow:0 3px 14px #0002,inset 0 1px #fff4;border:0}
 #homeContent.vision .panel{border:1px solid var(--border);border-radius:21px;overflow:hidden;background:linear-gradient(120deg,#1c2428,#181f22 80%)}
-#homeContent.vision .row{display:flex;align-items:center;padding:0 21px;min-height:100px;position:relative;gap:12px}
+#homeContent.vision .row{display:flex;align-items:center;padding:0 21px;min-height:91px;position:relative;gap:12px}
 #homeContent.vision .row+.row:before{content:'';position:absolute;inset:0 22px auto;height:1px;background:var(--border)}
 #homeContent.vision .titleBtn{flex:1;justify-content:flex-start;min-width:0;text-align:right;gap:17px;padding-block:12px}
-#homeContent.vision .gem{display:grid;place-items:center;width:54px;height:54px;color:var(--light);font-family:'Scheherazade New';font-size:25px;flex:none}
+#homeContent.vision .gem{display:grid;place-items:center;width:44px;height:50px;color:var(--light);font-family:'Scheherazade New';font-size:25px;flex:none}
+#homeContent.vision .gem span{padding-top:4px}
 #homeContent.vision .gem>*{grid-area:1/1}#homeContent.vision .gem svg{width:100%;height:100%}
 #homeContent.vision .surah{display:grid;gap:4px;align-items:center}
 #homeContent.vision .surah small{font-size:12px;color:var(--muted);font-weight:500}
 #homeContent.vision .surah strong{font:700 31px/1.18 'Scheherazade New';display:flex;gap:8px;align-items:center}
 #homeContent.vision .surah strong .i{width:15px;color:var(--gold);margin-top:4px}
-#homeContent.vision .edit{height:44px;width:41px;color:#acb6b7}
+#homeContent.vision .edit{height:44px;width:44px;flex:none;color:#acb6b7}
 #homeContent.vision .edit .i{width:18px}
-#homeContent.vision .check{width:46px;height:46px;color:var(--light);position:relative;isolation:isolate}
+#homeContent.vision .check{width:46px;flex:none;height:46px;color:var(--light);position:relative;isolation:isolate}
 #homeContent.vision .check:before{content:'';border:1px solid #d2b77e78;border-radius:50%;position:absolute;inset:4px;z-index:-1;transition:background .18s ease}
 #homeContent.vision .check[aria-pressed=true]:before{background:var(--light)}#homeContent.vision .check[aria-pressed=true]{color:#142027}
 #homeContent.vision .row.done .gem{color:#a99c7c}#homeContent.vision .row.done .surah strong{color:var(--light)}
@@ -255,65 +305,55 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 }
 @media(max-width:959px){
 #homeContent.vision .wrap{width:min(91%,680px)}
-#homeContent.vision #home{display:block;padding-top:14px}
+#homeContent.vision #home{display:block;padding-top:10px}
 #homeContent.vision .times{margin-top:20px}
-#homeContent.vision #hero{height:calc(clamp(360px,48svh,448px) + var(--top))}
-#homeContent.vision .clock{font-size:clamp(54px,13vw,72px);margin:3px 0 6px}
-#homeContent.vision .clockinfo{font-size:13px;gap:13px}
-#homeContent.vision #prayerLabel{font-size:16px;gap:10px}
-#homeContent.vision #prayerLabel:before,#homeContent.vision #prayerLabel:after{width:37px}
-#homeContent.vision #skyText{top:calc(23% + var(--top)*.62)}
-#homeContent.vision .verse q{font-size:28px}#homeContent.vision .verse{bottom:1.6%}
-#homeContent.vision .flank{font-size:11px}
 #homeContent.vision h2{font-size:19px}
-#homeContent.vision .heading{margin-bottom:9px}
-#homeContent.vision .row{padding:0 14px;gap:5px;min-height:89px}
-#homeContent.vision .titleBtn{gap:12px}#homeContent.vision .gem{width:47px;height:47px;font-size:22px}
+#homeContent.vision .heading{margin-bottom:6px}
+#homeContent.vision .row{padding:0 14px;gap:5px;min-height:80px}
+#homeContent.vision .titleBtn{gap:11px;padding-block:9px}#homeContent.vision .gem{width:39px;height:45px;font-size:22px}
 #homeContent.vision .surah strong{font-size:28px}#homeContent.vision .tabs{margin-bottom:11px}
-#homeContent.vision .tabs button{height:39px;font-size:14px}
-#homeContent.vision .edit{width:40px}#homeContent.vision .check{width:44px;height:44px}
+#homeContent.vision .tabs button{font-size:14px}
+#homeContent.vision .edit{width:44px}#homeContent.vision .check{width:44px;height:44px}
 }
 @media(max-width:370px),(max-height:770px) and (max-width:650px){
-#homeContent.vision #hero{height:calc(326px + var(--top))}
-#homeContent.vision .clock{font-size:46px;margin-bottom:6px}
-#homeContent.vision #prayerLabel{font-size:14px}#homeContent.vision .clockinfo{font-size:12px}
 #homeContent.vision .row{min-height:77px;padding:0 9px}
-#homeContent.vision .titleBtn{gap:7px}#homeContent.vision .gem{width:40px;height:40px}
+#homeContent.vision .titleBtn{gap:7px}#homeContent.vision .gem{width:34px;height:40px}
 #homeContent.vision .surah strong{font-size:26px}#homeContent.vision .surah small{font-size:11px}
-#homeContent.vision .tabs button{height:35px}#homeContent.vision #home{padding-top:7px}
 #homeContent.vision .heading{margin-bottom:6px}#homeContent.vision .tabs{margin-bottom:8px}
-#homeContent.vision .verse q{font-size:23px}#homeContent.vision .flank{font-size:10px}
 }
 @media(min-width:960px) and (max-height:800px){
-#homeContent.vision #hero{height:380px}#homeContent.vision #home{padding-top:13px}#homeContent.vision .row{min-height:92px}#homeContent.vision .line{min-height:46px}#homeContent.vision .heading{margin-bottom:9px}
+#homeContent.vision #home{padding-top:13px}#homeContent.vision .row{min-height:92px}#homeContent.vision .line{min-height:46px}#homeContent.vision .heading{margin-bottom:9px}
 }
 #homeContent.vision{--light:#e7cf9f;--muted:#b4bfc3;--border:#ffffff19;--gline:#d2b77e3b;--top:env(safe-area-inset-top,0px);--out:var(--ease-out);max-width:none;padding:0 0 25px;font:400 15px/1.6 var(--ui);color:#f2f1ec}
-#homeContent.vision .heading,#homeContent.vision .clockinfo{display:flex;align-items:center}
 #homeContent.vision .helper{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--muted)}
-#homeContent.vision .clockinfo b{direction:rtl}
 #homeContent.vision .surah{min-width:0}
 #homeContent.vision .surah strong{overflow-wrap:anywhere}
-#homeContent.vision .verse{padding:0 7px;text-wrap:balance}
 #homeContent.vision .tabs.compact button{gap:3px;font-size:13px}
 #homeContent.vision .tabs.compact svg{display:none}
-#homeContent.vision .roundLocate{font-size:14px;margin-top:14px;padding:9px 16px;border:1px solid var(--gline);border-radius:22px;background:var(--bg);color:var(--light)}
+#homeContent.vision .roundLocate{font-size:14px;margin-top:8px;min-height:44px;padding:8px 10px;border:1px solid var(--gline);border-radius:22px;background:var(--bg);color:var(--light)}
 #homeContent.vision #muDetails{grid-column:1/-1;min-width:0}
+#muDetails .mu-top{margin-bottom:14px}
+#muDetails .mu-top h1{font-size:clamp(19px,3vw,23px);overflow-wrap:anywhere}
+#muDetails .mu-chip{color:var(--light);font-size:13px;padding:4px 12px;background:#e7cf9f0d;border:1px solid var(--gline);border-radius:20px}
+#muDetails .mu-panel h3{margin-bottom:10px}
+#muDetails .mu-table :is(th,td){padding-block:7px}
+#muDetails .mu-table :is(th,td):not(:first-child){text-align:center}
+#muDetails .mu-table .mu-current{background:#dec08b0b}
 #homeContent.vision #muDetails button{font-size:13px;padding:8px}
-#homeContent.vision #muDetails .mu-check{border:1px solid var(--border)}
+#homeContent.vision #muDetails .mu-check{border:1px solid var(--gline);color:var(--light);min-height:44px}
 #homeContent.vision #muDetails .mu-check[aria-pressed=true]{background:var(--goldl);color:var(--bg)}
 #homeContent.vision #muDetails .btn{background:var(--card2);color:var(--goldl)}
-#homeContent.vision #hero{background:linear-gradient(#101922,#223849 50%,#101416 89%)}
 #sceneCity,#sceneBell{display:none}
-.scene-active .app-header{position:absolute;inset:0 0 auto;z-index:200;background:transparent;padding-inline:0}
+.scene-active .app-header{position:relative;z-index:200;background:var(--bg);padding-inline:0}
 .scene-active .hinner{width:min(91%,1120px);min-height:84px;padding:0;gap:15px}
 .scene-active .brand-icon{width:30px;height:35px}
 .scene-active .brand{min-width:0}
-.scene-active #sceneCity,.scene-active #sceneBell{display:flex;color:var(--text);background:none;cursor:pointer;align-items:center;justify-content:center;border:0;font:500 14px var(--ui)}
+.scene-active #sceneCity,.scene-active #sceneBell{display:flex;min-height:44px;color:var(--text);background:none;cursor:pointer;align-items:center;justify-content:center;border:0;font:500 14px var(--ui)}
 .scene-active #sceneCity{gap:5px;min-width:0;border-right:1px solid #ffffff38;padding-right:12px}
 .scene-active #sceneCity span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px}
 .scene-active #sceneCity svg,.scene-active #sceneBell svg{stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;width:21px;height:21px;flex:none}
 .scene-active #sceneCity svg{width:16px;color:var(--goldl)}
-.scene-active #sceneBell{position:relative;border:1px solid var(--border);flex:none;width:42px;height:42px;border-radius:50%;background:#ffffff06}
+.scene-active #sceneBell{position:relative;border:1px solid var(--border);flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff06}
 #sceneBell b{position:absolute;top:9px;right:10px;background:var(--gold);border-radius:9px;width:7px;height:7px;box-shadow:0 0 0 2px #12202c}
 .app-header .bottom-nav .motion-plane{border:1px solid var(--rule);border-radius:24px}
 .scene-active .hdates{gap:0}
@@ -323,10 +363,9 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
 #homeContent.vision .line bdi{white-space:nowrap}
 #homeContent.vision .tabs .indicator{pointer-events:none}
 #homeContent.vision .read-confirm{border:0;background:none;border-radius:50%}
-#homeContent.vision .clock span{position:relative}
 @media(max-width:959px){
  body{padding-bottom:calc(83px + env(safe-area-inset-bottom))}
- .scene-active .hinner{min-height:69px;gap:12px}
+ .scene-active .hinner{min-height:68px;gap:12px}
  .scene-active .brand-icon{width:25px;height:29px}
  .scene-active .hdates{flex:none;max-width:48%}
  .scene-active .hdate-h{font-size:11px}.scene-active .hdate-g{font-size:10px}
@@ -335,9 +374,15 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
  .bottom-nav .nav-item{flex:1;flex-direction:column;gap:6px;min-height:54px;padding:0;font-size:12px;font-weight:600;line-height:1.6}
  .bottom-nav .ni-icon svg{width:23px;height:23px}
  .app-header .bottom-nav .motion-plane{height:3px!important;border:0;background:linear-gradient(90deg,transparent 30%,var(--goldl) 30% 70%,transparent 70%);border-radius:0}
- #homeContent.vision .clockinfo{font-size:12px}
  #homeContent.vision .surah strong{font-size:28px}
  #homeContent.vision #muDetails .mu-home-grid{grid-template-columns:minmax(0,1fr)}
+ #muDetails .mu-top{margin-bottom:10px}
+ #muDetails .mu-panel{padding:14px}
+ #muDetails .mu-table :is(th,td){padding:4px 2px}
+ #muDetails .mu-table td{font-size:13px}
+ #muDetails .mu-panel h3{font-size:15px;margin-bottom:8px}
+ #muDetails .mu-panel h3 span{white-space:nowrap}
+ #homeContent.vision #muDetails .mu-check{padding:4px;min-width:46px}
 }
 @media(max-width:799px){
  .week-picker{position:relative;gap:0}
@@ -347,16 +392,11 @@ html[data-motion-mode=quiet] .tc .toast{transform:none!important;transition:opac
  #homeContent.vision .line,#homeContent.vision .listhead{padding-inline:12px}
  #homeContent.vision .line{font-size:14px}
  #homeContent.vision .line span:first-child{gap:7px}
- #homeContent.vision .clockinfo{gap:10px}
- #homeContent.vision #prayerLabel{font-size:15px;gap:7px}
- #homeContent.vision .verse q{font-size:clamp(21px,6.65vw,28px)}
  #homeContent.vision .tabs.compact button{font-size:12px}
  .scene-active .hinner{gap:9px}.scene-active .brand{gap:8px}
  .scene-active #sceneCity{font-size:12px;padding-right:7px}
 }
 @media(max-width:360px){
- #homeContent.vision .clockinfo{font-size:11px;gap:5px}
- #homeContent.vision #prayerLabel{font-size:13px}
  #homeContent.vision .line{font-size:13px}
  #homeContent.vision .surah strong{font-size:24px}
  .scene-active .hdate-h{font-size:10px}
@@ -416,10 +456,8 @@ html[data-motion-mode=quiet] #homeContent.vision *,html[data-motion-mode=quiet] 
 @media(max-width:959px){
  #tc .toast{max-width:100%;padding:9px 12px}
  html.has-update #noticeRail #tc .toast{font-size:12px;padding:6px 10px}
- html.has-update #homeContent.vision #hero{padding-top:60px;height:calc(clamp(360px,48svh,448px) + var(--top) + 60px)}
- html.has-update #homeContent.vision #skyText{top:calc(60px + 20% + var(--top)*.62)}
+ html.has-update #homeContent.vision #hero{margin-top:60px}
  html.has-update body:not(.scene-active) .page.active:not(#pg-quran){padding-top:62px}
- html.has-update #homeContent.vision #horizon{top:60px;mask-image:linear-gradient(transparent,#000 10%)}
 }
 @media(max-width:490px){.segment button{font-size:13px}.catalogHead,.catalogRow{grid-template-columns:minmax(0,1fr) 47px 47px;column-gap:2px;padding:9px 8px}.catalogHead{font-size:12px}.catalogName{font-size:22px;padding-left:5px}.catalogRow bdi{font-size:12px}}
 html[data-motion-mode="quiet"] :is(.vision,.bottom-nav,.week-picker,.segment) *,html[data-motion-mode="quiet"] .week-picker:before{transition:none!important;animation:none!important}
@@ -455,7 +493,7 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  .hinner:has(.installMihrab){gap:6px}
  .hinner:has(.installMihrab) #sceneCity svg{display:none}
  .hinner:has(.installMihrab) .brand{gap:4px}
- .hinner:has(.installMihrab) #sceneBell{width:38px;height:38px}
+ .hinner:has(.installMihrab) #sceneBell{width:44px;height:44px}
  .hinner:has(.installMihrab) .hdates{max-width:35%}
  .hinner .installMihrab{font-size:12px;padding-inline:9px}
 }
@@ -510,7 +548,7 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  .week-jump strong{font:600 16px/1.75 var(--ui);color:var(--goldl);overflow-wrap:anywhere}
  .week-jump i{font:500 12px var(--ui);color:var(--text2);padding-inline:3px}
  .week-search{display:flex;align-items:center;gap:4px;padding-inline:15px 5px;background:var(--bg);border:1px solid var(--border2);border-radius:15px}
- .week-next[hidden]+.week-search{grid-column:1/-1}
+ .week-next[hidden]+.week-tools{grid-column:1/-1}
  .week-search label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
  .week-search input{flex:1;width:100%;min-width:0;min-height:46px;background:none;border:none;color:var(--text);font:500 16px/1.6 var(--ui);text-align:right}
  .week-search input::placeholder{color:var(--text2);font-size:14px}
@@ -631,7 +669,7 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
  .week-guide small{font-size:10.5px}
  #homeContent.vision #readings .row{padding-inline:9px;min-height:75px}
  #homeContent.vision #readings .titleBtn{gap:5px;padding-block:7px}
- #homeContent.vision #readings .titleBtn .gem{width:32px;height:32px;font-size:17px}
+ #homeContent.vision #readings .titleBtn .gem{width:32px;height:38px;font-size:17px}
  #homeContent.vision .surah strong{font-size:25px}
  #homeContent.vision .surah .plan-range{font-size:12px}
  #homeContent.vision .surah strong:has(.plan-range) svg{display:none}
@@ -763,4 +801,319 @@ html[data-motion-mode="quiet"] #tc .toast,html[data-motion-mode="quiet"] #upgrad
 @media screen and (max-width:380px){
  #readingCheck .check-tools{display:grid;grid-template-columns:minmax(0,1fr)}
  #readingCheck select{width:100%}
+}
+
+/* Backup preview. Only the details scroll so cancellation stays within reach. */
+#restorePreview{
+ box-sizing:border-box;width:min(94vw,510px);max-width:none;max-height:min(92dvh,815px);
+ margin:auto;padding:0;border:1px solid #dbc39252;border-radius:23px;
+ background:var(--card);color:var(--text);text-align:start;font:500 15px/1.7 var(--ui);
+ overscroll-behavior:contain
+}
+#restorePreview[open]{display:flex;flex-direction:column}
+#restorePreview::backdrop{background:#040909cc}
+#restorePreview :is(header,section,footer){padding:15px clamp(13px,4.4vw,22px)}
+#restorePreview :is(header,footer){flex:none;background:linear-gradient(125deg,#253331,var(--card))}
+#restorePreview section{overflow:auto;overscroll-behavior:contain;min-height:98px;border-block:1px solid var(--border)}
+#restorePreview :is(h2,h3,dl,p,dd){margin:0}
+#restorePreview h2{font:700 21px/1.65 var(--ui)}
+#restorePreview h3{font:600 15px/1.65 var(--ui);color:var(--goldl);margin-bottom:7px}
+#restorePreview dl{margin-bottom:18px}
+#restorePreview dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+#restorePreview dt{flex:none;color:var(--text2);font-size:14px}
+#restorePreview dd{text-align:end;overflow-wrap:anywhere}
+#restorePreview p{font-size:14px;color:var(--text2)}
+#restorePreview footer div{display:flex;gap:9px}
+#restorePreview footer p{margin:5px 0 12px}
+#restorePreview [role=alert]{color:#ffccb0}
+#restorePreview button{font:600 15px/1.6 var(--ui);min-height:46px;touch-action:manipulation;cursor:pointer}
+#restorePreview .restore-copy{width:100%;color:var(--goldl);background:none;border-radius:14px;border:1px solid #e4c38254}
+#restoreApply{flex:2}
+#restoreCancel{flex:1}
+#restorePreview :is(button,section):focus-visible{outline:2px solid var(--goldl);outline-offset:-3px}
+@media(max-height:510px){
+ #restorePreview[open]{display:block;overflow:auto}
+ #restorePreview section{overflow:visible}
+}
+
+/* Prayer history. Only the header is pinned, leaving room for search with the keyboard open. */
+#actualOverlay{z-index:730}
+#actualOverlay .sur-panel{
+ display:flex;flex-direction:column;padding:0;overflow:hidden;
+ width:min(100%,590px);height:min(calc(var(--visible-height,100dvh) - 12px),830px);
+ color:var(--text);font:500 15px/1.65 var(--ui);--log-gap:clamp(13px,4.5vw,24px)
+}
+#actualOverlay [hidden]{display:none!important}
+#actualOverlay header,.log-overview,.log-date{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#actualOverlay header{
+ flex:none;border-block-end:1px solid var(--border);padding:10px var(--log-gap);
+ background:linear-gradient(115deg,var(--card),#1d302e)
+}
+#actualOverlay :is(h2,h3,h4,p){margin:0}
+#actualTitle{font:650 clamp(18px,4.8vw,21px)/1.6 var(--ui)}
+#actualOverlay button{min-height:44px;touch-action:manipulation;cursor:pointer}
+#actualOverlay :is(button,input,select):focus-visible{outline:2px solid var(--goldl);outline-offset:-2px}
+.log-close,#logClear,#logMore{
+ background:none;border:0;color:var(--goldl);font:600 14px/1.6 var(--ui);border-radius:12px;padding-inline:7px
+}
+.log-body{
+ overflow:auto;overscroll-behavior:contain;scroll-padding:10px;
+ padding:14px var(--log-gap) calc(18px + env(safe-area-inset-bottom))
+}
+#actualOverlay .cycle-box{margin-block:0 12px}
+#actualOverlay .cycle-toggle{font-size:15px}
+#logFilters,#logDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#logFilters input,#logFilters select{
+ box-sizing:border-box;min-width:0;width:100%;min-height:46px;border-radius:13px;
+ background:var(--bg);color:var(--text);border:1px solid #62706c;
+ font:500 16px/1.5 var(--ui);padding:7px 10px;color-scheme:dark;appearance:auto
+}
+#logQuery,#logDates{grid-column:1/-1}
+#logFilters #logQuery{padding-inline:12px}
+#logQuery::placeholder{color:#aebbb9;font-size:14px}
+#logDates label{min-width:0;color:var(--text2);font-size:14px}
+#logDates input{font-size:14px;padding:6px}
+.log-overview{min-height:45px;color:var(--text2);font-size:14px}
+#actualOverlay #logLatest{
+ display:grid;gap:3px;padding:9px 13px;border-inline-start:3px solid var(--gold);
+ background:linear-gradient(100deg,transparent,#c9993815);border-radius:10px 4px 4px 10px;
+ margin-bottom:14px;font-size:14px
+}
+#logLatest strong{font-size:13px;font-weight:600;color:var(--goldl)}
+#logList{display:grid;gap:10px}
+#actualOverlay .log-date{font:600 14px/1.7 var(--ui);color:var(--text2)}
+#actualOverlay .log-date:not(:first-child){margin-top:12px}
+.log-date::after{content:"";flex:1;height:1px;background:var(--border)}
+.log-card{
+ background:linear-gradient(135deg,#182125,#1b2828);
+ border-radius:17px;border:1px solid var(--border);padding:10px 12px 5px
+}
+.log-card h4{color:var(--goldl);font:600 16px/1.6 var(--ui)}
+.log-row{
+ box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 21px;align-items:center;
+ gap:6px;min-height:44px;width:100%;padding:7px 0;border:0;background:none;
+ text-align:start;color:var(--text);font:500 14px/1.6 var(--ui)
+}
+.log-row+.log-row{border-top:1px solid var(--border)}
+button.log-row{grid-template-columns:48px minmax(0,1fr) 21px 10px}
+button.log-row::after{content:"";width:7px;height:7px;justify-self:center;border:solid var(--goldl);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.log-rakah,.log-missing,.log-ref small{color:var(--text2);font-size:14px}
+.log-ref{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 8px}
+.log-ref strong{font-weight:600;font-size:17px}
+.log-ref small{white-space:nowrap}
+.log-hit strong{color:var(--goldl)}
+.log-check{display:grid;place-items:center;border-radius:50%;width:21px;height:21px;color:#bcdfcd;background:#305046;font:600 14px/1 system-ui}
+#logMore{margin-top:14px;width:100%;border:1px solid var(--border)}
+.log-empty{text-align:center;color:var(--text2);padding:24px 14px;line-height:1.9}
+.log-empty strong{color:var(--text);font-size:18px}
+#actualOverlay .log-empty p{margin-top:6px}
+.reviewing .log-context{color:var(--text2);font:600 14px/1.6 var(--ui);text-align:center;align-self:center}
+@media(hover:hover){#actualOverlay button.log-row:hover{background:#dfbd7610}}
+@media(min-width:700px) and (min-height:540px){
+ #actualOverlay{align-items:center}
+ #actualOverlay .sur-panel{height:min(87vh,820px);border-radius:24px}
+}
+@media(max-width:359px){
+ #logFilters select{padding-inline:5px}
+ #logDates input{font-size:13px;padding-inline:2px}
+ #logQuery::placeholder{font-size:13px}
+ .reviewing .log-context{font-size:12px}
+}
+@media(max-height:490px){
+ #actualOverlay header{padding-block:2px}
+ .log-body{padding-block-start:6px}
+}
+
+/* Calendar and the selected Ramadan night share this local, user-initiated save panel. */
+.week-tools{display:flex;align-items:stretch;gap:8px;min-width:0}
+.week-tools .week-search{flex:1;min-width:0;padding-inline-start:10px}
+.week-offline{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;
+ border:1px solid var(--rule);background:var(--active-surface);color:var(--goldl);
+ border-radius:14px;font:600 14px/1.5 var(--ui);padding:5px 12px;cursor:pointer
+}
+#readingDownloads{
+ width:min(94vw,470px);max-width:none;margin:auto;box-sizing:border-box;
+ max-height:calc(var(--visible-height,100dvh) - 24px);overflow:auto;overscroll-behavior:contain;
+ padding:clamp(14px,4vw,23px);border-radius:23px;border:1px solid #d4bd843b;
+ background:linear-gradient(145deg,#203331,var(--card) 52%);
+ color:var(--text);text-align:start;font:500 15px/1.7 var(--ui)
+}
+#readingDownloads::backdrop{background:#050a0bcc}
+#readingDownloads [hidden]{display:none!important}
+#readingDownloads header,.dl-meter>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#readingDownloads :is(h2,p){margin:0}
+#dlTitle{font:650 clamp(18px,5vw,21px)/1.6 var(--ui)}
+#readingDownloads button{
+ border-radius:13px;min-height:44px;border:1px solid transparent;cursor:pointer;
+ touch-action:manipulation;font:600 15px/1.5 var(--ui)
+}
+#readingDownloads button:focus-visible{outline:2px solid var(--goldl);outline-offset:2px}
+#readingDownloads button:disabled{cursor:default;opacity:.65}
+#readingDownloads .dl-close{background:none;color:var(--goldl);padding:5px;font-size:14px}
+.dl-options{margin-top:12px;display:grid;grid-template-columns:1fr 1.4fr;background:var(--bg);border-radius:16px;padding:4px}
+.dl-options button{background:transparent;color:var(--text2);padding:6px}
+#readingDownloads [aria-pressed=true]{background:#2b332f;color:var(--goldl);border-color:#ceb88355}
+#readingDownloads .dl-detail{font-size:14px;color:var(--text2);margin:12px 1px}
+.dl-report{background:var(--bg);padding:15px;border-radius:17px;border:1px solid var(--border)}
+.dl-meter>div{color:var(--text2);font-size:14px}
+.dl-meter b{font-size:17px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.dl-meter progress{
+ appearance:none;width:100%;height:6px;border:0;border-radius:4px;background:#34413e;display:block;margin:9px 0 14px
+}
+.dl-meter progress::-webkit-progress-bar{background:#34413e;border-radius:4px}
+.dl-meter progress::-webkit-progress-value{background:var(--goldl);border-radius:4px}
+.dl-meter progress::-moz-progress-bar{background:var(--goldl);border-radius:4px}
+.dl-report strong{font:600 17px/1.65 var(--ui);color:var(--goldl)}
+#readingDownloads[data-state=ready] .dl-report strong{color:#a2e1c1}
+#readingDownloads .dl-note{font-size:14px;line-height:1.75;color:var(--text2);margin-top:4px}
+#readingDownloads .dl-help{font-size:14px;line-height:1.75;color:var(--text2);margin:13px 2px}
+.dl-actions{display:grid;gap:9px}
+#readingDownloads .btn{padding:10px 7px;min-height:47px}
+#readingDownloads .btn-ghost{border-color:var(--border2)}
+@media(max-width:380px),(min-width:800px) and (max-width:1050px){
+ .week-tools{gap:6px}
+ .week-tools .week-search{padding-inline-start:8px}
+ .week-tools .week-search label{gap:5px}
+ .week-tools .week-search input::placeholder,.week-offline{font-size:13px}
+ .week-offline{padding-inline:8px;gap:4px}
+ .week-offline svg{width:16px;height:16px}
+}
+
+/* Display preferences affect interface controls only. The Mushaf and printed plans
+   retain their own type metrics and page geometry. */
+@media screen{
+ html[data-large-ui] #homeContent.vision :is(.heading,.helper,.rm-head,.rm-tools),
+ html[data-large-ui] :is(#adhkarContent .az-foot,#actualOverlay .log-overview,#rmDialog .rm-head){flex-wrap:wrap}
+ html[data-large-ui] #homeContent.vision .heading h2,
+ html[data-large-ui] #settingsContent .settings-section-head h2{font-size:23px}
+ html[data-large-ui] #homeContent.vision #prayerLabel{font-size:clamp(18px,5vw,22px)}
+ html[data-large-ui] #homeContent.vision :is(.clockinfo,.listhead,.subtle,.helper,.surah small,.surah .plan-range,#preparePair small,.mu-source,.mu-chip){font-size:15px}
+ html[data-large-ui] #homeContent.vision :is(.clockinfo b,.line,.tabs button,#preparePair strong){font-size:17px}
+ html[data-large-ui] #homeContent.vision .tabs.compact button{font-size:15px}
+ html[data-large-ui] #homeContent.vision .titleBtn .surah strong{font-size:clamp(30px,3vw,35px)}
+ html[data-large-ui] #muDetails .mu-table :is(th,td){font-size:15px;padding-inline:3px}
+ html[data-large-ui] #homeContent.vision #muDetails button{font-size:16px}
+ html[data-large-ui] #homeContent.vision #muDetails .mu-check{width:auto;min-width:58px;padding-inline:6px}
+
+ html[data-large-ui] #calContent :is(.week-guide small,.plan-time,.plan-missing,.rlabel,.plan-open,.week-offline,.plan-week span),
+ html[data-large-ui] #calContent .plan-heading .cal-top-actions .btn{font-size:15px}
+ html[data-large-ui] #calContent :is(.week-event strong,.week-jump strong,.week-choice b,.pname){font-size:17px}
+ html[data-large-ui] #calContent .week-choice{font-size:clamp(11px,3.45vw,14px)}
+ html[data-large-ui] #calContent .rtext{font-size:28px;line-height:1.65;padding-block:5px;overflow-wrap:anywhere}
+
+ html[data-large-ui] #settingsContent :is(.sr-l,.btn,.ss-title,.segment button,input,select),
+ html[data-large-ui] #actualOverlay :is(.cycle-toggle,input,select,.log-date),
+ html[data-large-ui] :is(#readingDownloads,#restorePreview,#surPickOverlay,#timeAdjOverlay) :is(.btn,input,select){font-size:17px}
+ html[data-large-ui] #settingsContent :is(.sr-s,.settings-hero p,.settings-section-head p,.settings-shortcuts a,.passageIntro,.catalogRow bdi),
+ html[data-large-ui] #actualOverlay :is(.log-rakah,.log-missing,.log-overview,.log-ref small,#logLatest),
+ html[data-large-ui] #readingDownloads :is(.dl-detail,.dl-note,.dl-help),
+ html[data-large-ui] #restorePreview :is(p,dt,dd){font-size:16px}
+ html[data-large-ui] #settingsContent .sr>:first-child{min-width:0;overflow-wrap:anywhere}
+ html[data-large-ui] #actualOverlay .log-ref strong{font-size:20px}
+ html[data-large-ui] #actualOverlay .log-ref small{white-space:normal}
+ html[data-large-ui] #actualOverlay .log-row{grid-template-columns:56px minmax(0,1fr) 21px}
+ html[data-large-ui] #actualOverlay button.log-row{grid-template-columns:56px minmax(0,1fr) 21px 10px}
+
+ html[data-large-ui] :is(#homeContent.vision .rm,#rmDialog,#calContent .rm){font-size:17px}
+ html[data-large-ui] #homeContent.vision .rm-nights button{font-size:23px;line-height:1.5}
+ html[data-large-ui] :is(#homeContent.vision .rm,#rmDialog,#calContent .rm) :is(.rm-note,.rm-muted,.rm-progress,.rm-read small,.rm-rakah span,.rm-foot,.rm-welcome small,.rm-nights small,.rm-fold,.rm-minor,.rm-month-button),
+ html[data-large-ui] #rmDialog :is(.rm-month-meta,.rm-legend,.rm-totals,.rm-follow small,.rm-rhythm span,.rm-options label){font-size:16px}
+ html[data-large-ui] #homeContent.vision .rm-welcome :is(p,.rm-primary),
+ html[data-large-ui] #adhkarContent :is(button,select){font-size:17px}
+ html[data-large-ui] #adhkarContent :is(.az-groups button,.az-refs,#az-reset,#az-position,#az-repeat,#az-status){font-size:16px}
+ html[data-large-ui] #adhkarContent :is(.az-info h2,#az-add){font-size:20px}
+
+ html[data-high-contrast] :is(.app-header,#homeContent.vision,#calContent,#settingsContent,#adhkarContent,.rm,#actualOverlay,#restorePreview,#readingDownloads,#surPickOverlay,#timeAdjOverlay,#roleScreen,#setupScreen){
+  --bg:#080e10;--card:#10191c;--card2:#1b282c;--text:#fff;--text2:#edf4f3;--text3:#dae5e3;
+  --gold:#f5cf81;--goldl:#ffe4ab;--light:var(--goldl);--muted:var(--text2);
+  --rule:#b59a65;--gline:var(--rule);--border:#647978;--border2:#a5b7b6;--control:var(--border2);
+  --az-line:var(--border);--az-accent:var(--goldl);--az-muted:var(--text2);--rm-edge:var(--rule);
+  color:var(--text)
+ }
+ html[data-high-contrast] #homeContent.vision :is(.clockinfo,.listhead,.surah small,.edit,.tabs button:not([aria-selected=true],[aria-pressed=true],.active)){color:var(--text2)}
+ html[data-high-contrast] :is(.app-header,#homeContent,#calContent,#settingsContent,#adhkarContent,.rm,#actualOverlay,#readingDownloads,#restorePreview,#surPickOverlay,#timeAdjOverlay) :is(button,a,select,input):focus-visible,
+ html[data-high-contrast] .toggle input:focus-visible+.tslider{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 5px #101415}
+}
+@media screen and (max-width:959px){
+ html[data-large-ui] .app-header .bottom-nav .nav-item{font-size:clamp(13px,3.8vw,16px);padding-inline:0}
+ html[data-large-ui] .app-header #nav-quran{flex-grow:1.48}
+}
+@media screen and (max-width:480px){
+ html[data-large-ui] #homeContent.vision .clockinfo span{gap:4px}
+ html[data-large-ui] #homeContent.vision .line span:first-child{gap:5px}
+ html[data-large-ui] #calContent .plan-heading .cal-top-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-large-ui] #adhkarContent .az-groups{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html[data-large-ui] #adhkarContent .az-groups button{grid-column:span 2}
+ html[data-large-ui] #adhkarContent .az-groups button:nth-child(n+4){grid-column:span 3}
+}
+@media screen and (max-width:380px){
+ html[data-large-ui] #homeContent.vision .clockinfo span{display:grid;gap:0;justify-items:center;padding-block:4px}
+ html[data-large-ui] #homeContent.vision .tabs.compact button{font-size:14px;padding-inline:1px}
+ html[data-large-ui] #muDetails .mu-table :is(th,td){font-size:14px;padding-inline:2px}
+ html[data-large-ui] #rmDialog .rm-options{grid-template-columns:1fr}
+ html[data-large-ui] #homeContent.vision .rm-welcome{grid-template-columns:1fr}
+ html[data-large-ui] #homeContent.vision .rm-welcome .rm-primary{grid-column:1/-1;grid-row:auto}
+}
+
+/* Date-specific iqama. Keep each time and its badge together in narrow rows. */
+@media screen{
+ .iq-tag{
+  display:block;width:max-content;margin:1px auto 0;padding:0 6px;border-radius:7px;
+  color:var(--goldl);background:#d6b47819;font:600 11px/1.55 var(--ui);white-space:nowrap
+ }
+ #homeContent.vision .clockinfo b:has(.iq-tag){display:grid;justify-items:center;padding-block:2px}
+ #iqDates{margin-top:14px}
+ #iqDates button,#iqDialog button{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  padding:6px 10px;border-radius:13px;border:1px solid transparent;background:none;
+  color:var(--goldl);cursor:pointer;font:600 15px/1.7 var(--ui);touch-action:manipulation
+ }
+ #iqDates .iq-add{width:100%;background:#dab7770c;border-color:var(--gline,var(--border2))}
+ #iqDates .iq-add span{font-size:20px}
+ #iqDates h3{margin:18px 0 5px;color:var(--text2);font:500 14px/1.7 var(--ui)}
+ #iqDates .iq-entry{
+  text-align:start;justify-content:space-between;width:100%;padding:11px 0;
+  border-radius:0;border-top:1px solid var(--border)
+ }
+ #iqDates .iq-entry strong{color:var(--text);font-weight:600}
+ #iqDates small,#iqDialog small,#iqHint{display:block;font:500 13px/1.8 var(--ui);color:var(--text2)}
+ #iqDialog{
+  position:fixed;inset:0;margin:auto;width:min(calc(100vw - 24px),430px);max-width:none;
+  max-height:calc(var(--visible-height,100dvh) - 24px);padding:clamp(14px,4.5vw,22px);
+  border-radius:22px;border:1px solid #d1b68359;background:linear-gradient(155deg,#1b2c2b,var(--card) 44%);
+  box-shadow:0 20px 70px #0006;color:var(--text);font:500 15px/1.75 var(--ui);
+  overflow:auto;overscroll-behavior:contain;text-align:start;color-scheme:dark
+ }
+ #iqDialog::backdrop{background:#030708bf}
+ #iqDialog header,#iqDialog .iq-preview div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #iqDialog header{margin-bottom:12px}
+ #iqDialog h2{font:600 19px/1.55 var(--ui);margin:0}
+ #iqDialog #iqCancel{font-size:14px;padding:4px;min-width:44px}
+ #iqDialog label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;color:var(--text2)}
+ #iqDialog :is(input,select){
+  width:100%;min-width:0;max-width:100%;min-height:46px;margin:0;padding:6px 10px;
+  color:var(--text);border:1px solid var(--border2);background:var(--bg);border-radius:12px;
+  font:600 16px/1.7 var(--ui);font-variant-numeric:tabular-nums
+ }
+ #iqDialog input{text-align:center}
+ #iqDialog input::-webkit-date-and-time-value{text-align:center}
+ #iqDialog .iq-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+ #iqHint{margin:6px 0}
+ #iqDialog .iq-preview{margin:14px 0;border:1px solid var(--border);border-radius:16px;padding:12px;background:#afdece08}
+ #iqDialog .iq-preview p{margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid var(--border);font-size:14px;text-wrap:balance}
+ #iqDialog .iq-preview div{padding-block:4px;font-size:14px}
+ #iqDialog bdi{display:inline-block;font:600 16px/1.6 var(--ui);font-variant-numeric:tabular-nums}
+ #iqDialog .iq-new{color:var(--goldl);font-weight:600}
+ #iqDialog small{margin-top:6px}
+ #iqDialog .iq-error{color:#ffcfac;margin:10px 0;font-size:14px}
+ #iqDialog :is([hidden],.iq-preview:empty,.iq-error:empty){display:none}
+ #iqDialog #iqSave{width:100%;background:var(--goldl);color:#111716;font-size:16px;margin-top:14px}
+ #iqDialog #iqSave:disabled{background:var(--card2);color:var(--text2);cursor:default}
+ #iqDialog #iqRemove{margin:6px auto 0}
+ #iqDialog #iqRemove:disabled{opacity:.55;cursor:default}
+ :is(#iqDates,#iqDialog) :is(button,input,select):focus-visible{outline:2px solid var(--goldl);outline-offset:2px}
+ html[data-high-contrast] #iqDialog{--text:#fff;--text2:#edf4f3;--border:#647978;--border2:#a5b7b6;--goldl:#ffe4ab}
+ html[data-large-ui] :is(#iqDialog,#iqDates) :is(button,label,small,p,.iq-preview div){font-size:16px}
+ html[data-large-ui] .iq-tag{font-size:12px}
 }

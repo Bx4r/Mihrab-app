@@ -26,7 +26,15 @@ const MushafReader = (() => {
     preloadTimer=setTimeout(()=>{while(preloadWorkers<2&&preloadQueue.length)void worker();},50);
   }
   async function digest(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
-  async function request(url,refresh=false){const c=new AbortController(),timer=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{signal:c.signal,cache:refresh?'reload':'default'});if(!r.ok)throw Error('Asset unavailable');return await r.arrayBuffer();}finally{clearTimeout(timer);}}
+  async function request(url,refresh=false,signal){
+    const c=new AbortController(),abort=()=>c.abort(),timer=setTimeout(abort,20000);
+    if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+    try{
+      const r=await fetch(url,{signal:c.signal,cache:refresh?'reload':'default'});
+      if(!r.ok)throw Error('Asset unavailable');
+      return await r.arrayBuffer();
+    }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+  }
   const manifestHash='5022c9cde6635c6245a7e47f7e038a84d147b8ac841b6cd680575e32e2815eb3';
   function manifest(){
     if(!manifestPromise)manifestPromise=(async()=>{
@@ -76,6 +84,8 @@ const MushafReader = (() => {
   const keyboard=()=>document.documentElement.dataset.motionInput==='keyboard';
   function icon(name){
     const shapes={
+      mark:'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z',
+      sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
       back:'M6 6l12 12M18 6 6 18',
       list:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14M5 9h4m6 0h4M5 12h4m6 0h4',
       search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',
@@ -89,6 +99,129 @@ const MushafReader = (() => {
     const b=btn('','q-icon-button',fn);
     b.innerHTML=icon(name);b.setAttribute('aria-label',label);b.title=label;return b;
   }
+  // The intent belongs to one foreground reader, not to the device or prayer log.
+  const screenSession=(()=>{
+    const label='إبقاء الشاشة نشطة أثناء القراءة';
+    const messages={
+      idle:'متوقّفة. يمكنك تفعيلها لجلسة القراءة الحالية فقط.',
+      pending:'جارٍ طلب إبقاء الشاشة نشطة…',
+      active:'الشاشة نشطة لهذه الجلسة. يُلغى التفعيل عند مغادرة القارئ.',
+      paused:'التفعيل معلّق حتى تعود إلى القراءة.',
+      unavailable:'هذه الميزة غير مدعومة في هذا المتصفح.',
+      denied:'تعذّر إبقاء الشاشة نشطة. تحقّق من إعدادات الجهاز وتوفير الطاقة ثم حاول مجددًا.',
+      lost:'أوقف الجهاز إبقاء الشاشة نشطة. يمكنك إعادة تفعيلها.',
+      releasing:'جارٍ إيقاف إبقاء الشاشة نشطة…',
+      failed:'تعذّر إيقاف التفعيل. حاول إيقافه مرة أخرى.'
+    };
+    let intended=null,held=null,ticket=0,away=false,mode='idle',panel=null;
+    const capable=()=>typeof navigator.wakeLock?.request==='function';
+    function visible(view){
+      return view===activeView&&view.root.isConnected&&!away&&document.visibilityState==='visible'&&
+        (view.isMain?curPage==='quran'&&!document.getElementById('qLibraryDialog')?.open:modal?.open);
+    }
+    function render(){
+      const view=activeView;
+      if(!view)return;
+      const state=capable()?mode:'unavailable';
+      const on=!!held&&!held.released;
+      view.sun.dataset.screen=state;
+      view.sun.title=label+' · '+messages[state];
+      view.sun.setAttribute('aria-label','أدوات القراءة · '+view.sun.title);
+      if(!panel?.open)return;
+      const button=panel.querySelector('.screen-switch');
+      button.setAttribute('aria-checked',String(on));
+      button.setAttribute('aria-disabled',String(['pending','unavailable','releasing'].includes(state)));
+      panel.querySelector('.screen-state').textContent=messages[state];
+    }
+    async function drop(next){
+      const id=++ticket,lock=held;
+      held=null;
+      mode=lock&&next==='idle'?'releasing':next;render();
+      if(!lock)return;
+      try{
+        if(!lock.released)await lock.release();
+        if(id===ticket){mode=next;render()}
+      }catch{
+        if(id!==ticket||lock.released)return;
+        held=lock;mode='failed';render();
+      }
+    }
+    async function acquire(){
+      if(!intended||!visible(intended.view)||intended.role!==ST.role||held||!capable())return;
+      const id=++ticket;
+      mode='pending';render();
+      try{
+        const lock=await navigator.wakeLock.request('screen');
+        // A late grant after hiding, leaving, or changing readers is never adopted.
+        if(id!==ticket||!intended||intended.role!==ST.role||!visible(intended.view)){
+          if(!lock.released)await lock.release();
+          return;
+        }
+        if(lock.released){intended=null;mode='lost';render();return}
+        held=lock;
+        lock.addEventListener('release',()=>{
+          if(held!==lock)return;
+          held=null;
+          if(intended&&!visible(intended.view))mode='paused';
+          else{intended=null;mode='lost'}
+          render();
+        },{once:true});
+        mode='active';render();
+      }catch{
+        if(id!==ticket)return;
+        intended=null;mode='denied';render();
+      }
+    }
+    function end(){
+      panel?.close();
+      intended=null;
+      drop('idle');
+    }
+    function sync(){
+      if(!intended)return;
+      if(intended.view!==activeView||intended.role!==ST.role){end();return}
+      if(!visible(intended.view)){
+        if(mode!=='paused')drop('paused');
+      }else if(mode==='paused')acquire();
+    }
+    document.addEventListener('visibilitychange',sync);
+    window.addEventListener('pagehide',()=>{away=true;sync()});
+    window.addEventListener('pageshow',()=>{away=false;sync()});
+    function show(view){
+      if(!visible(view)||panel?.open)return;
+      const sheet=el('dialog','screen-sheet');
+      panel=sheet;
+      sheet.setAttribute('aria-labelledby','screenTitle');
+      const header=el('header'),title=el('h2','','أدوات القراءة');title.id='screenTitle';
+      header.append(title,btn('إغلاق','screen-close',()=>sheet.close()));
+      const option=btn('','screen-switch',()=>{
+        if(option.getAttribute('aria-disabled')==='true')return;
+        if(held||intended){intended=null;drop('idle');return}
+        if(!visible(view)||!capable())return;
+        intended={view,role:ST.role};acquire();
+      });
+      option.setAttribute('role','switch');option.setAttribute('aria-describedby','screenState');
+      option.append(el('span','',label),el('span','tslider'));
+      const info=el('p','screen-state');info.id='screenState';info.setAttribute('role','status');
+      sheet.append(header,option,info);
+      // The compact toolbar moves the existing zoom action into this sheet.
+      if(!view.zoomButton.getClientRects().length){
+        const zoom=btn(view.zoom?'إعادة حجم الصفحة':'تكبير الصفحة','screen-zoom',()=>{
+          sheet.close();setZoom(view,!view.zoom);
+        });
+        zoom.insertAdjacentHTML('afterbegin',icon(view.zoom?'reset':'zoom'));
+        sheet.append(zoom);
+      }
+      sheet.onclose=()=>{
+        if(panel===sheet)panel=null;
+        sheet.remove();
+        if(visible(view)&&view.controlsVisible)view.sun.focus({preventScroll:true});
+      };
+      document.body.append(sheet);
+      sheet.showModal();render();option.focus({preventScroll:true});
+    }
+    return {show,render,end,sync};
+  })();
   // Moving the two toolbars never changes the coordinate system of the page.
   function controls(view,visible){
     view.controlsVisible=visible;
@@ -98,6 +231,7 @@ const MushafReader = (() => {
     if(activeView===view)document.body.classList.toggle('mushaf-clean',!visible);
   }
   function activate(view){
+    if(activeView!==view)screenSession.end();
     view.suppressTapUntil=0;
     // A saved reader can be revisited after switching roles.
     const calendar=view.appNav.querySelector('[data-destination="cal"]');
@@ -105,9 +239,12 @@ const MushafReader = (() => {
     calendar.setAttribute('aria-label',calendarName);calendar.lastElementChild.textContent=calendarName;
     if(activeView&&activeView!==view){activeView.run++;resetMotion(activeView);activeView.stage.removeAttribute("aria-busy");}
     activeView=view;document.body.classList.add('mushaf-active');controls(view,false);
+    screenSession.render();
+    MihrabQuran.syncMark(view);
     updatePosition(view);
   }
   function leave(){
+    screenSession.end();
     if(activeView){activeView.run++;resetMotion(activeView);activeView.stage.removeAttribute('aria-busy');}
     activeView=null;preloadQueue=[];clearTimeout(preloadTimer);
     document.body.classList.remove('mushaf-active','mushaf-clean');
@@ -187,12 +324,19 @@ const MushafReader = (() => {
     const head=el('header','mushaf-toolbar');
     if(!isMain){const b=tool('back','العودة إلى التطبيق',()=>close());b.id='qReaderBack';head.append(b);}
     const title=el('div','mushaf-title'),heading=el('h1','','القرآن الكريم'),subtitle=el('p','','مصحف المدينة · رواية حفص');
-    title.append(heading,subtitle);
+    const mark=btn('','q-mark-save',()=>MihrabQuran.editCurrent(view));
+    mark.innerHTML=icon('mark');mark.disabled=true;mark.setAttribute('aria-label','حفظ للمراجعة');
+    const line=el('div','q-mark-heading');line.append(heading,mark);
+    const caption=el('div','q-mark-caption');caption.append(subtitle);
+    title.append(line,caption);
     const tools=el('div','mushaf-tools');
     const index=tool('list','فهرس السور',()=>MihrabQuran.showLibrary(view,false));
     const search=tool('search','البحث في القرآن',()=>MihrabQuran.showLibrary(view,true));
     const zoomButton=tool('zoom','تكبير الصفحة',()=>setZoom(view,!view.zoom));zoomButton.setAttribute('aria-pressed','false');
-    tools.append(index,zoomButton,search);search.classList.add('mushaf-search-action');
+    const sun=tool('sun','أدوات القراءة',()=>screenSession.show(view));
+    sun.classList.add('mushaf-sun');sun.setAttribute('aria-haspopup','dialog');
+    zoomButton.classList.add('mushaf-zoom-tool');
+    tools.append(index,sun,zoomButton,search);search.classList.add('mushaf-search-action');
     const stage=el('div','mushaf-stage');stage.tabIndex=0;
     stage.setAttribute('role','region');stage.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Enter Space');
     const chapter=el('div','mushaf-navigation');
@@ -224,7 +368,7 @@ const MushafReader = (() => {
       });
     }
     const progress=el('span','mushaf-excerpt-progress');progress.hidden=true;
-    title.append(progress);chapter.append(previous,title,next);head.append(chapter,tools);
+    caption.append(progress);chapter.append(previous,title,next);head.append(chapter,tools);
     const status=el('p','mushaf-status');status.setAttribute('role','status');
     const announcement=el('span','q-visually-hidden');announcement.setAttribute('aria-live','polite');
     const appNav=el('nav','mushaf-app-nav');appNav.setAttribute('aria-label','التنقل الرئيسي من المصحف');
@@ -232,14 +376,14 @@ const MushafReader = (() => {
     positionBar.setAttribute('role','meter');
     positionBar.setAttribute('aria-valuemin','0');positionBar.setAttribute('aria-valuemax','100');
     root.append(stage,head,status,appNav,badge,positionBar,announcement);host.replaceChildren(root);
-    const view={root,stage,head,appNav,input,progress,positionBar,heading,subtitle,index,search,zoomButton,previous,next,status,folio,announcement,isMain,page:0,run:0,zoom:false,selection:null,range:null,controlsVisible:false,suppressTapUntil:0};
+    const view={root,stage,head,appNav,mark,input,progress,positionBar,heading,subtitle,index,search,sun,zoomButton,previous,next,status,folio,announcement,isMain,page:0,run:0,zoom:false,selection:null,range:null,controlsVisible:false,suppressTapUntil:0};
     stage.addEventListener('scroll',()=>{
       if(activeView===view&&view.zoom&&MihrabUI.viewPosition)updatePosition(view);
     },{passive:true});
-    for(const destination of ['home','cal','quran','settings']){
+    for(const destination of ['home','cal','quran','adhkar','settings']){
       const original=document.getElementById('nav-'+destination),b=btn('','mushaf-app-tab',()=>routeFrom(view,destination));b.dataset.destination=destination;
       b.setAttribute('aria-label',original.getAttribute('aria-label'));
-      b.append(original.querySelector('.ni-icon').cloneNode(true),el('span','',original.querySelector(':scope > span:not(.ni-icon)').textContent));
+      b.append(original.querySelector('.ni-icon').cloneNode(true),el('span','',destination==='quran'?'القرآن':original.querySelector(':scope > span:not(.ni-icon)').textContent));
       if(destination==='quran')b.setAttribute('aria-current','page');appNav.append(b);
     }
     controls(view,false);
@@ -266,25 +410,45 @@ const MushafReader = (() => {
     bindSwipe(view);return view;
   }
 
-  function inRange(s,a,range){return s===range.surah&&a>=range.from&&a<=range.to;}
+  // A normal reading has one surah. A Ramadan rakah can cross several.
+  // Use the same inclusive bounds for the artwork, accessible text and cache check.
+  function passage(item){
+    const {n:surah,ayah:from}=item.start||{n:item.n,ayah:item.from};
+    const {n:endSurah,ayah:to}=item.end||{n:item.n,ayah:item.to};
+    const valid=(n,a)=>Number.isInteger(n)&&n>=1&&n<=114&&Number.isInteger(a)&&a>=1&&a<=surA(n);
+    if(!valid(surah,from)||!valid(endSurah,to)||endSurah<surah||(endSurah===surah&&to<from))return null;
+    return {surah,from,endSurah,to};
+  }
+  function inRange(s,a,{surah,from,endSurah,to}){
+    return (s>surah||s===surah&&a>=from)&&(s<endSurah||s===endSurah&&a<=to);
+  }
+  function passagePages(pages,range){
+    return pages.filter(p=>p.verses.some(([s,a])=>inRange(s,a,range)));
+  }
   function isolateRange(svg,range){
     const inner=svg.querySelector('#md-page-inner'),lines=Array.from(inner.children);
-    const matches=g=>inRange(Number(g.getAttribute('data-surah')),Number(g.getAttribute('data-aya')),range);
-    const first=lines.findIndex(line=>Array.from(line.children).some(matches)),headings=new Set();
-    if(first<0)throw Error('Passage not present on page');
-    // Keep only the source heading/basmala immediately before this surah's first ayah.
-    if(range.from===1){for(let i=first-1;i>=0;i--){const type=lines[i].getAttribute('data-type');if(type==='text')break;if(type==='surah-name'||type==='bismillah')headings.add(lines[i]);}}
     svg.querySelector('#md-page-outer')?.remove();
-    for(const line of lines){
-      if(headings.has(line))continue;
-      for(const child of Array.from(line.children))if(!matches(child))child.remove();
-      if(!line.children.length)line.remove();
+    // Walk backwards so each original heading/basmala stays with its own first ayah.
+    let hasText=false,keepHeading=false;
+    for(const line of lines.reverse()){
+      const type=line.getAttribute('data-type');
+      if(type==='text'){
+        keepHeading=false;
+        for(const child of Array.from(line.children)){
+          const s=Number(child.getAttribute('data-surah')),a=Number(child.getAttribute('data-aya'));
+          if(!a||!inRange(s,a,range))child.remove();
+          else {hasText=true;if(a===1)keepHeading=true;}
+        }
+        if(line.children.length)continue;
+      }else if(keepHeading&&(type==='surah-name'||type==='bismillah'))continue;
+      line.remove();
     }
+    if(!hasText)throw Error('Passage not present on page');
     // Paths and their positions are untouched. Only unrelated groups are omitted.
     return inner;
   }
   function adjacent(view,dir){
-    if(!view.page)return null;
+    if(!view.page||view.review&&!view.range)return null;
     const n=view.range?view.range.pages[view.range.pages.indexOf(view.page)+dir]:view.page+dir;
     return n>=1&&n<=604?n:null;
   }
@@ -294,9 +458,17 @@ const MushafReader = (() => {
     const range=view.range,position=range?range.pages.indexOf(view.page)+1:view.page;
     const count=range?range.pages.length:604;
     view.input.value=digits(view.page);
-    view.previous.hidden=view.next.hidden=!!range&&count===1;
+    view.previous.hidden=view.next.hidden=range?count===1:!!view.review;
+    MihrabQuran.syncMark(view);
     view.progress.hidden=!range||count===1;
-    if(range){
+    if(view.session?.ramadan){
+      const item=view.session.readings[view.session.selected];
+      const refs=view.manifest.pages[view.page-1].verses.filter(([s,a])=>inRange(s,a,range));
+      const first=refs[0][0],last=refs[refs.length-1][0];
+      view.heading.textContent=SUR[first-1].name+(last===first?'':' – '+SUR[last-1].name);
+      view.progress.hidden=false;
+      view.progress.textContent='الركعة '+digits(item.rakah)+(count>1?' · '+digits(position)+' من '+digits(count):'');
+    }else if(range){
       view.progress.textContent=digits(position)+' من '+digits(count);
     }else{
       const names=[...new Set(view.manifest.pages[view.page-1].verses.map(([s])=>SUR[s-1].name))];
@@ -309,7 +481,8 @@ const MushafReader = (() => {
       const first=verses[0][1],last=verses[verses.length-1][1];
       view.subtitle.textContent=view.selection?.label||(names.length>1?'مصحف المدينة':first===last?'الآية '+digits(first):'الآيات '+digits(first)+' – '+digits(last));
     }
-    const step=view.session?(view.session.selected?'الركعة الثانية، ':'الركعة الأولى، '):'';
+    const step=view.session?.ramadan?'الركعة '+digits(view.session.readings[view.session.selected].rakah)+'، ':
+      view.session?(view.session.selected?'الركعة الثانية، ':'الركعة الأولى، '):'';
     view.announcement.textContent=step+view.heading.textContent+'، صفحة '+digits(view.page)+' من ٦٠٤';
     view.folio.textContent=digits(view.page);
   }
@@ -487,7 +660,7 @@ const MushafReader = (() => {
         paint(view,g);await settle(view,g,true);
       }else{
         commit(view,prepared);
-        if(!direction&&!keyboard()&&!reduce.matches){
+        if(!direction&&!view.session?.ramadan&&!keyboard()&&!reduce.matches){
           view.reveal=MihrabMotion.animate(view.paper,[{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:250,allowIdle:true});
         }
       }
@@ -531,10 +704,15 @@ const MushafReader = (() => {
     modal.addEventListener('cancel',e=>{e.preventDefault();close();});
     window.addEventListener('popstate',()=>{closing=false;if(modal.open&&!history.state?.mihrabQuran)close(false);});
   }
-  // One dialog and one browser history entry for both rakahs. State is ephemeral.
+  // One dialog and one browser history entry for all rakahs. State is ephemeral.
   function preparePair(readings,info){
     const session={readings,info,selected:0,places:[]};
     switchRakah(session,0);
+  }
+  function prepareRamadan(readings,info,selected=0){
+    if(!Array.isArray(readings)||readings.length>8||!Number.isInteger(selected)||!readings[selected]||
+      !readings.every(r=>r?.start&&r.end&&passage(r)&&Number.isInteger(r.rakah)&&r.rakah>=1&&r.rakah<=8))return;
+    return switchRakah({readings,info,selected,places:[],ramadan:true},selected);
   }
   function switchRakah(session,index){
     if(modal?.open){
@@ -542,20 +720,41 @@ const MushafReader = (() => {
       if(modalView.page)session.places[session.selected]=modalView.page;
     }
     session.selected=index;
-    const {n,from,to}=session.readings[index];
-    open(n,from,to,null,session);
+    return openPassage(passage(session.readings[index]),session);
+  }
+  function ramadanSteps(view,session){
+    const {readings,selected,info}=session,current=readings[selected];
+    view.root.setAttribute('aria-label',info.prayer+'، الركعة '+digits(current.rakah)+'، '+current.label);
+    view.appNav.setAttribute('aria-label','الانتقال بين الركعات');
+    for(const direction of [-1,1]){
+      const index=selected+direction,item=readings[index];
+      const title=direction<0?'الركعة السابقة':'الركعة التالية';
+      const step=btn('','pair-step',()=>switchRakah(session,index));
+      step.disabled=!item;
+      step.append(el('span','',title));
+      if(item){
+        step.setAttribute('aria-label',title+'، رقم '+digits(item.rakah)+'، '+item.label);
+        step.append(el('strong','',SUR[item.start.n-1].name+' '+digits(item.start.ayah)));
+      }
+      view.appNav.append(step);
+    }
   }
   function configurePair(view,session){
     view.session=session;
     view.root.classList.toggle('paired',!!session);
+    view.root.classList.toggle('ramadan-reading',!!session?.ramadan);
     view.appNav.querySelectorAll('.pair-step').forEach(b=>b.remove());
     view.head.querySelector('.pair-time')?.remove();
     view.appNav.setAttribute('aria-label',session?'الانتقال بين الركعتين':'التنقل الرئيسي من المصحف');
     if(!session){view.root.setAttribute('aria-label','القرآن الكريم');return;}
     const {info,readings,selected}=session;
     const summary=el('div','pair-time');
-    summary.append(el('strong','',info.prayer+' · '+info.day),el('span','',info.timing));
+    summary.append(el('strong','',info.prayer+' · '+info.day),el('span','',info.timing||''));
     view.head.append(summary);
+    if(session.ramadan){
+      ramadanSteps(view,session);
+      controls(view,true);return;
+    }
     readings.forEach((item,index)=>{
       const title=index?'الركعة الثانية':'الركعة الأولى';
       const step=btn('','pair-step',()=>switchRakah(session,index));
@@ -568,26 +767,83 @@ const MushafReader = (() => {
     controls(view,true);
   }
 
-  async function open(n,from=1,to,focus=null,session=null){
+  async function open(n,from=1,to){
     n=Number(n);from=Number(from);to=to===undefined?surA(n):Number(to);
-    if(closing||!Number.isInteger(n)||n<1||n>114||!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>surA(n))return;
+    return openPassage(passage({n,from,to}));
+  }
+  // A review uses the excerpt dialog over the library, never the main
+  // reader. Thus commit() cannot move the user's ordinary resume page.
+  function openReview(mark){
+    if(!mark||modal?.open)return;
+    return openPassage(mark.range?{...mark.range}:null,null,mark);
+  }
+  function openHistory(reading,historyLabel){
+    const range=passage(reading);
+    if(!range||modal?.open)return;
+    // No saved mark, prayer session or resume-page write in this temporary view.
+    return openPassage(range,null,{range,historyLabel});
+  }
+  function configureReview(view,mark){
+    view.review=mark;
+    view.root.classList.toggle('reviewing',!!mark);
+    view.appNav.querySelectorAll('.q-mark-done,.q-review-return,.log-context').forEach(b=>b.remove());
+    const back=mark?.historyLabel?'العودة إلى سجل القراءة':mark?'العودة إلى مواضع المراجعة':'العودة إلى التطبيق';
+    const closeButton=document.getElementById('qReaderBack');
+    closeButton.title=back;closeButton.setAttribute('aria-label',back);
+    modal.setAttribute('aria-label',mark?'مراجعة '+MihrabQuran.markTitle(mark):'قراءة الصلاة من المصحف');
+    view.mark.hidden=!!mark;
+    if(!mark)return;
+    view.root.setAttribute('aria-label',modal.getAttribute('aria-label'));
+    view.appNav.setAttribute('aria-label','مراجعة الموضع');
+    if(mark.historyLabel){
+      view.appNav.append(el('span','log-context',mark.historyLabel),btn('العودة للسجل','q-review-return',()=>close()));
+      return;
+    }
+    view.appNav.append(MihrabQuran.reviewButton(mark,view.status),btn('مواضعي','q-review-return',()=>close()));
+  }
+  async function openPassage(range,session=null,review=null){
+    if(closing||(!range&&!review))return;
+    const {surah:n,from,to}=range||{};
     ensureModal();if(!modal.open){backFocus=document.activeElement;bodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';modal.showModal();history.pushState({...history.state,mihrabQuran:true},'');}
     resetMotion(modalView);
     modalView.stage.replaceChildren();modalView.paper=null;modalView.art=null;modalView.page=0;
-    modalView.range=null;modalView.status.textContent='';
+    modalView.range=null;modalView.selection=null;modalView.status.textContent='';
     modalView.suppressTapUntil=0;delete modalView.root.dataset.page;setZoom(modalView,false);
-    activate(modalView);configurePair(modalView,session);modalView.stage.focus({preventScroll:true});modalView.root.classList.add('mushaf-excerpt');modalView.progress.hidden=true;modalView.index.hidden=true;modalView.search.hidden=true;
-    modalView.heading.textContent='سورة '+SUR[n-1].name;modalView.subtitle.textContent=from===1&&to===surA(n)?'السورة كاملة':'الآيات '+digits(from)+'–'+digits(to);
+    activate(modalView);configurePair(modalView,session);configureReview(modalView,review);modalView.stage.focus({preventScroll:true});modalView.root.classList.toggle('mushaf-excerpt',!!range);modalView.progress.hidden=true;modalView.index.hidden=true;modalView.search.hidden=true;
+    modalView.heading.textContent=range?'سورة '+SUR[n-1].name:'مراجعة الصفحة';
+    modalView.heading.title=session?.ramadan?session.readings[session.selected].label:'';
+    modalView.subtitle.hidden=!!session?.ramadan;
+    modalView.subtitle.textContent=!range||session?.ramadan?'':from===1&&to===surA(n)?'السورة كاملة':
+      from===to?'الآية '+digits(from):'الآيات '+digits(from)+'–'+digits(to);
+    if(review){
+      if(range&&range.surah!==range.endSurah){
+        modalView.heading.textContent='مقطع المراجعة';
+        modalView.subtitle.textContent=MihrabQuran.markTitle(review);
+      }
+      controls(modalView,true);
+    }
     modalView.previous.setAttribute('aria-label','المقطع السابق من القراءة');modalView.next.setAttribute('aria-label','متابعة القراءة المحددة');
     modalView.previous.disabled=true;modalView.next.disabled=true;modalView.page=0;modalView.progress.textContent='';
     modalView.stage.setAttribute('aria-busy','true');
     const requestId=++modalView.run;
-    try{const m=await manifest();if(!modal.open||requestId!==modalView.run)return;const range={surah:n,from,to,pages:m.pages.filter(p=>p.verses.some(([s,a])=>s===n&&a>=from&&a<=to)).map(p=>p.number)};if(!range.pages.length)throw Error('Missing passage');modalView.range=range;
-      const saved=session?.places[session.selected];
-      await show(modalView,range.pages.includes(saved)?saved:range.pages[0]);}catch(e){if(modal.open&&requestId===modalView.run){modalView.stage.removeAttribute('aria-busy');modalView.stage.replaceChildren(el('p','q-error','تعذّر فتح القراءة. أعد المحاولة بعد الاتصال بالإنترنت.'));modalView.stage.append(btn('إعادة المحاولة','btn btn-outline',()=>open(n,from,to,focus,session)));}}
+    try{
+      const m=await manifest();if(!modal.open||requestId!==modalView.run)return;
+      if(!range){await show(modalView,review.page);return;}
+      range.pages=passagePages(m.pages,range).map(p=>p.number);
+      if(!range.pages.length)throw Error('Missing passage');
+      modalView.range=range;
+      const saved=review?.page||session?.places[session.selected];
+      await show(modalView,range.pages.includes(saved)?saved:range.pages[0]);
+    }catch(e){
+      if(!modal.open||requestId!==modalView.run)return;
+      modalView.stage.removeAttribute('aria-busy');
+      modalView.stage.replaceChildren(el('p','q-error','تعذّر فتح القراءة. أعد المحاولة بعد الاتصال بالإنترنت.'));
+      modalView.stage.append(btn('إعادة المحاولة','btn btn-outline',()=>openPassage(range,session,review)));
+    }
   }
   function close(pop=true){if(!modal?.open)return;modalView.run++;resetMotion(modalView);modalView.stage.removeAttribute('aria-busy');modal.close();modalView.session=null;document.body.style.overflow=bodyOverflow;if(curPage==='quran'&&main){activate(main);fit(main);manifest().then(m=>preload(main.page,m)).catch(()=>{});}else leave();backFocus?.focus({preventScroll:true});if(pop&&history.state?.mihrabQuran){closing=true;history.back();}}
   async function download(button,status){
+    if(savingSet){status.textContent='انتظر اكتمال حفظ قراءات الصلاة أولًا.';return;}
     if(downloadRunning){downloadCancelled=true;button.disabled=true;status.textContent='جارٍ إيقاف التنزيل…';return;}
     downloadRunning=true;downloadCancelled=false;button.textContent='إيقاف التنزيل';status.textContent='جارٍ تجهيز المصحف…';
     let count=0;
@@ -612,9 +868,62 @@ const MushafReader = (() => {
       catch(error){clearTimeout(timer);channel.port1.close();reject(error);}
     });
   }
+  function requiredPages(pages,readings){
+    const needed=new Set();
+    for(const reading of readings){
+      const range=passage(reading),matches=range&&passagePages(pages,range);
+      if(!matches?.length)return null;
+      matches.forEach(page=>needed.add(page));
+    }
+    return needed;
+  }
+  // The verifier and the selective download share the reader's lookup order.
+  async function storedPage(page){
+    const url=filename(page.number);
+    const response=await caches.match(url,{cacheName:CACHE})||await caches.match(url);
+    return !!response?.ok&&await digest(await response.arrayBuffer())===page.sha256;
+  }
+  let savingSet=false;
+  async function saveReadings(readings,signal,progress){
+    const stopped={state:'stopped',note:'توقّف الحفظ. تبقى الصفحات المحفوظة على جهازك.'};
+    if(savingSet||downloadRunning)return {state:'busy',note:'يوجد حفظ جارٍ. أعد المحاولة بعد انتهائه.'};
+    savingSet=true;
+    try{
+      const scan=await offlineStatus(readings,signal,progress);
+      if(signal.aborted)return stopped;
+      if(!scan.missing?.length)return scan;
+      let saved=scan.saved;
+      const total=scan.total;
+      if(navigator.onLine===false)return {state:'offline',saved,total,note:'لا يوجد اتصال. أعد المحاولة عند عودة الإنترنت لإكمال الصفحات الناقصة.'};
+      const cache=await caches.open(CACHE);
+      for(const page of scan.missing){
+        if(signal.aborted)return stopped;
+        // A reader in another view may have completed the page since the scan.
+        if(!await storedPage(page)){
+          if(signal.aborted)return stopped;
+          const url=filename(page.number);
+          let bytes;
+          try{bytes=await request(url,true,signal)}
+          catch{return signal.aborted?stopped:{state:'interrupted',saved,total,note:'انقطع الحفظ. تحقّق من الاتصال وأعد المحاولة لإكمال الناقص.'}}
+          if(signal.aborted)return stopped;
+          if(await digest(bytes)!==page.sha256)return {state:'damaged',saved,total,note:'تعذّر التحقق من سلامة صفحة. لم تُحفظ. أعد المحاولة عند استقرار الاتصال.'};
+          if(signal.aborted)return stopped;
+          // Replace an invalid copy only after validation. A failed write is not progress.
+          await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}));
+          if(!await storedPage(page))return {state:'incomplete',saved,total,note:'تعذّر تثبيت الصفحة. افحص مساحة التخزين وأعد المحاولة.'};
+        }
+        progress({phase:'saving',saved:++saved,total});
+      }
+      if(signal.aborted)return stopped;
+      return await offlineStatus(readings,signal,progress,'verify');
+    }catch(err){
+      return signal.aborted?stopped:{state:'storage',note:err.name==='QuotaExceededError'?
+        'مساحة الجهاز غير كافية. وفّر مساحة ثم أعد المحاولة.':'تعذّر الوصول إلى تخزين الجهاز. تحقّق من المساحة وإعدادات المتصفح.'};
+    }finally{savingSet=false}
+  }
   // Read-only snapshot. Never call manifest(), pageBytes() or caches.open():
   // their normal recovery paths can fetch, store or remove files.
-  async function offlineStatus(readings){
+  async function offlineStatus(readings,signal,progress,phase='scan'){
     const unknown={state:'unknown',note:'تعذّر فحص النسخة المحفوظة على هذا الجهاز.'};
     const incomplete={state:'incomplete',note:'بعض ملفات القارئ ناقصة أو تالفة. أعد فتح التطبيق عند الاتصال ثم افحص مجددًا.'};
     try{
@@ -626,7 +935,10 @@ const MushafReader = (() => {
       const cached=url=>caches.match(url,{cacheName});
       const doc=await cached('./')||await cached('./index.html');
       if(!doc?.ok||!(await doc.text()).includes('id="pg-home"'))return incomplete;
-      for(const file of ['reminders.js','notify-store.js','quran.js','mushaf.js','fonts.css','mihrab.css','quran.css','mushaf.css']){
+      const ramadan=readings.some(r=>r.start);
+      const files=['reminders.js','notify-store.js','quran.js','mushaf.js','fonts.css','mihrab.css','quran.css','mushaf.css'];
+      if(ramadan)files.push('ramadan-time.js','ramadan-plan.js','ramadan.js','ramadan.css');
+      for(const file of files){
         const r=await cached('./'+file);
         if(!r?.ok)return incomplete;
         const body=(await r.text()).trimStart();
@@ -637,24 +949,22 @@ const MushafReader = (() => {
       const bytes=await index.arrayBuffer();
       if(await digest(bytes)!==manifestHash)return incomplete;
       const pages=JSON.parse(new TextDecoder().decode(bytes)).pages;
-      const needed=new Set();
-      for(const r of readings){
-        const matches=pages.filter(p=>p.verses.some(([s,a])=>s===r.n&&a>=r.from&&a<=r.to));
-        if(!matches.length)return incomplete;
-        matches.forEach(p=>needed.add(p));
-      }
-      let saved=0;
+      const needed=requiredPages(pages,readings);
+      if(!needed)return incomplete;
+      const missing=[],total=needed.size;
+      let saved=0,checked=0;
+      progress?.({phase,saved,checked,total});
       for(const page of needed){
-        const url=filename(page.number);
-        // Same precedence as loadPageBytes and the worker's pages-v1 route.
-        const response=await caches.match(url,{cacheName:CACHE})||await caches.match(url);
-        if(response?.ok&&await digest(await response.arrayBuffer())===page.sha256)saved++;
+        if(signal?.aborted)return unknown;
+        if(await storedPage(page))saved++;else missing.push(page);
+        progress?.({phase,saved,checked:++checked,total});
       }
       if(!needed.size||navigator.serviceWorker.controller!==worker||worker.state!=='activated')return unknown;
       const count='الصفحات المحفوظة والسليمة '+digits(saved)+' من '+digits(needed.size)+'.';
-      return saved===needed.size?{state:'ready',note:count}:
-        {state:'incomplete',note:count+' افتح قراءتي الركعتين عند الاتصال، ثم أعد الفحص.'};
+      return saved===total?{state:'ready',saved,total,note:count}:
+        {state:'incomplete',saved,total,missing,note:count+(ramadan?' احفظ القراءات عند الاتصال ثم أعد الفحص.':' افتح قراءتي الركعتين عند الاتصال، ثم أعد الفحص.')};
     }catch{return unknown;}
   }
-  return Object.freeze({mount,open,preparePair,close,goToAyah,download,manifest,leave,offlineStatus});
+  return Object.freeze({mount,open,openReview,openHistory,passage,preparePair,prepareRamadan,saveReadings,close,goToAyah,download,manifest,leave,offlineStatus,
+    endScreenSession:screenSession.end,syncScreenSession:screenSession.sync});
 })();

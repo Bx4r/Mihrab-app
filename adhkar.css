@@ -42,6 +42,15 @@
  background:linear-gradient(155deg,#433c2f,#302e29);color:#f4daa7;box-shadow:inset 0 0 0 1px #ebcd893d;
 }
 #az-prayer-row{padding:0 5px 14px;color:var(--az-muted)}
+#adhkarContent #az-auto,#az-unavailable{
+ margin:-5px auto 12px;text-align:center;color:var(--az-muted);font-size:13px
+}
+#adhkarContent #az-auto{
+ display:flex;max-width:100%;padding-inline:14px;min-height:44px;
+ color:var(--az-accent);border:1px solid var(--az-line)
+}
+#adhkarContent #az-auto[hidden]{display:none}
+#az-position{flex-shrink:0}
 #adhkarContent #az-prayer{padding-inline:14px;min-width:42%;color:var(--az-accent);background:#20282a;border:1px solid var(--az-line)}
 .az-card{
  padding:clamp(16px,3.8vw,30px) clamp(15px,4.2vw,34px) 6px;

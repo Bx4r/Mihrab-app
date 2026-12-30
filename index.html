@@ -922,6 +922,7 @@ function updateDates(){
 
 /* ===== NAVIGATION ===== */
 function goto(p){
+  if(curPage==='adhkar'&&p!=='adhkar')MihrabAdhkar.leave();
   if(p!=='quran'&&typeof MushafReader!=='undefined')MushafReader.leave();
   document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
@@ -1763,7 +1764,14 @@ function calcLocalPrayerTimes(date,lat,lon){
     const minutes=mod(Math.round((t+3-lon/15)*60),1440);
     return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
   };
-  return {fajr:clock(fajr),dhuhr:clock(dhuhr+1/60),asr:clock(asr),maghrib:clock(maghrib),isha:clock(maghrib+(isRamadan(date)?2:1.5))};
+  const times={fajr:clock(fajr),dhuhr:clock(dhuhr+1/60),asr:clock(asr),maghrib:clock(maghrib),isha:clock(maghrib+(isRamadan(date)?2:1.5))};
+  // Sunrise is optional display data. It is never a prayer or a reminder.
+  try{
+    let rise=6;
+    for(let i=0;i<3;i++)rise=event(0.833,rise,-1);
+    times.sunrise=clock(rise);
+  }catch{}
+  return times;
 }
 function validTimes(times){
   return !!times && PORDER.every(p=>typeof times[p]==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(times[p]));
@@ -1773,6 +1781,7 @@ function prayerSourceLabel(source=ST.prayerSource){
 }
 function refreshPrayerUI(){
   updateSetupLocation();updateDates();
+  if(curPage==='adhkar')MihrabAdhkar.checkDay();
   if(curPage==='cal')PrayerPlan.refresh();
   if(curPage==='home')renderHome();
   if(curPage==='settings')renderSettings();
@@ -1818,6 +1827,8 @@ async function updatePrayerFromNetwork(id,quiet=false){
     const times={fajr:t.Fajr,dhuhr:t.Dhuhr,asr:t.Asr,maghrib:t.Maghrib,isha:t.Isha};
     for(const p of PORDER)times[p]=String(times[p]||'').split(' ')[0];
     if(!validTimes(times))throw new Error('Invalid prayer times');
+    const rise=String(t.Sunrise||'').split(' ')[0];
+    if(/^([01]\d|2[0-3]):[0-5]\d$/.test(rise))times.sunrise=rise;
     ST.rawPrayerTimes=times;ST.prayerDate=day;ST.prayerSource='api';applyOffset();
     const hd=data.data.date.hijri;
     ST.hijriDate=hd?hd.day+' '+(hd.month.ar||hd.month.en)+' '+hd.year+' هـ':'';

@@ -44,22 +44,72 @@ const MihrabAdhkar=(()=>{
   const $=id=>root.querySelector('#az-'+id);
   const number=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   const svg=d=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  const day=()=>readingDay(new Date());
   const maximum=item=>item.repeat||1;
   const clamp=(n,max)=>Number.isSafeInteger(n)?Math.min(max,Math.max(0,n)):0;
-  let state,local=true,ready=false;
+  const prayerName=(p,date)=>R.mosqueFriday(R.civil(Date.parse(date)),p)?'الجمعة':PL[p];
+  let state,activeDate,context,timer,manual=false,local=true,ready=false;
+
+  function sunrise(day,rows){
+    if(!rows.length)return null;
+    const valid=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    let time=ST.prayerDate===`${day.d}-${day.m}-${day.y}`&&ST.rawPrayerTimes?.sunrise;
+    if(!valid(time)&&validCoords(ST.coords)){
+      // Also covers offline days and saved timetables from before Sunrise was retained.
+      try{time=calcLocalPrayerTimes(new Date(day.y,day.m-1,day.d,12),ST.coords.lat,ST.coords.lon).sunrise}catch{}
+    }
+    if(!valid(time))return null;
+    const [h,m]=time.split(':').map(Number);
+    const at=R.start(day)+(60*h+m+R.bounded(ST.timeOffset,-180,180,0))*60000;
+    return at>rows[0].adhan&&at<rows[1].adhan?at:null;
+  }
+  function suggestion(){
+    const now=Date.now(),day=R.civil(now),today=R.key(day),previous=R.key(R.shift(day,-1));
+    const start=R.start(day),hour=3600000;
+    const rows=dailyTimes(day),rise=now<start+10*hour?sunrise(day,rows):null;
+    const times=rows.slice();
+    if(rows.length&&now<rows[0].adhan)times.push(...dailyTimes(R.shift(day,-1)));
+    let last=times.filter(t=>t.adhan<=now).sort((a,b)=>b.adhan-a.adhan)[0];
+    // A cached timetable may have no coordinates for yesterday. Use the known
+    // order before today's Fajr without manufacturing an Isha timestamp.
+    if(!last&&rows.length===PORDER.length&&now<rows[0].adhan&&
+        rows.every((t,i)=>!i||t.adhan>rows[i-1].adhan))last={prayer:'isha',day:previous};
+    const changes=[start+2*hour,rise,start+10*hour,start+22*hour,start+24*hour,...times.map(t=>t.adhan)];
+    const next=Math.min(...changes.filter(at=>at>now));
+    // These windows choose a display only. Every group remains available.
+    let pick=null;
+    if(now>=start+22*hour||now<start+2*hour)pick={group:'sleep',date:now<start+2*hour?previous:today};
+    else if(rise!==null&&now>=rise&&now<start+10*hour)pick={group:'morning',date:today};
+    else if(last)pick={group:'prayer',prayer:last.prayer,date:last.day};
+    return {today,previous,pick,last,next};
+  }
+
   function restore(){
     let saved;
     try{saved=JSON.parse(localStorage.getItem(key))}catch(err){local=err instanceof SyntaxError}
-    state={date:day(),group:'morning',prayer:'fajr',counter:saved?.counter!==false,sessions:{}};
-    if(saved?.date!==state.date)return;
+    state={date:context.today,group:'morning',prayer:'fajr',counter:saved?.counter!==false,sessions:{},previous:{}};
+    if(saved?.date!==context.today&&saved?.date!==context.previous)return;
     if(typeof saved.group==='string'&&Object.prototype.hasOwnProperty.call(groups,saved.group))state.group=saved.group;
     if(PORDER.includes(saved.prayer))state.prayer=saved.prayer;
+    const same=saved.date===context.today;
     for(const [name,group] of Object.entries(groups)){
       for(const slot of name==='prayer'?PORDER:[name]){
-        const previous=saved.sessions?.[slot],counts={};
-        for(const item of group.items)counts[item.id]=clamp(previous?.counts?.[item.id],maximum(item));
-        state.sessions[slot]={counts,index:clamp(previous?.index,group.items.length-1)};
+        for(const bucket of ['sessions','previous']){
+          const src=same?saved[bucket]:bucket==='previous'?saved.sessions:null;
+          const s=src?.[slot];
+          if(!s)continue;
+          const counts={};
+          for(const item of group.items)counts[item.id]=clamp(s.counts?.[item.id],maximum(item));
+          const index=clamp(s.index,group.items.length-1);
+          state[bucket][slot]={counts,index,back:!!(s.back&&index&&counts[group.items[index-1].id]===maximum(group.items[index-1]))};
+        }
+      }
+    }
+    // Older versions wrote post-midnight counts to the new calendar date.
+    if(same&&saved.previous===undefined){
+      for(const slot of ['sleep','isha']){
+        if(state.sessions[slot]&&manualDate(slot==='isha'?'prayer':slot,slot)===context.previous){
+          state.previous[slot]=state.sessions[slot];delete state.sessions[slot];
+        }
       }
     }
   }
@@ -68,13 +118,70 @@ const MihrabAdhkar=(()=>{
     $('notice').hidden=local;
   }
   const slot=()=>state.group==='prayer'?state.prayer:state.group;
-  const session=()=>state.sessions[slot()]??={counts:{},index:0};
+  const bucket=()=>activeDate===state.date?state.sessions:state.previous;
+  const session=()=>bucket()[slot()]??={counts:{},index:0};
   const list=()=>groups[state.group].items;
   const current=()=>list()[session().index];
   const count=item=>session().counts[item.id]||0;
-  const label=()=>state.group==='prayer'?'بعد صلاة '+PL[state.prayer]:groups[state.group].name;
+  const label=()=>state.group==='prayer'?'بعد صلاة '+prayerName(state.prayer,activeDate):groups[state.group].name;
+  function leave(){clearTimeout(timer)}
+  function syncTime(){
+    leave();
+    context=suggestion();
+    if(state&&state.date!==context.today){
+      state.previous=state.date===context.previous?state.sessions:{};
+      state.sessions={};
+      state.date=context.today;
+      if(activeDate!==context.previous)manual=false;
+    }
+    if(!document.hidden&&curPage==='adhkar')timer=setTimeout(checkDay,Math.max(1,context.next-Date.now()));
+  }
+  function manualDate(group,p){
+    if(group==='prayer'&&p===context.last?.prayer)return context.last.day;
+    if(group==='sleep'&&context.pick?.group==='sleep')return context.pick.date;
+    if(group==='sleep'&&context.last?.day===context.previous)return context.previous;
+    return context.today;
+  }
+  function choose(group,prayer,date){
+    state.group=group;
+    if(prayer)state.prayer=prayer;
+    activeDate=date;
+  }
+  function follow(){
+    manual=false;
+    const pick=context.pick;
+    if(pick)choose(pick.group,pick.prayer,pick.date);
+    else activeDate=manualDate(state.group,state.prayer);
+  }
+  function selectGroup(group,prayer){
+    manual=true;
+    choose(group,prayer,manualDate(group,prayer));
+    saveDay();show();
+  }
+  function updateHint(){
+    const {pick}=context;
+    $('auto').hidden=!manual||!pick;
+    $('unavailable').hidden=!!pick;
+    if(pick&&manual){
+      const title=pick.group==='prayer'?'بعد صلاة '+prayerName(pick.prayer,pick.date):groups[pick.group].name;
+      $('auto').textContent='العودة للتلقائي · '+title;
+    }
+    const date=state.group==='prayer'&&state.prayer==='dhuhr'?activeDate:context.today;
+    $('prayer').querySelector('[value="dhuhr"]').textContent=prayerName('dhuhr',date);
+  }
+  function checkDay(){
+    if(!state||document.hidden||curPage!=='adhkar')return false;
+    const before=activeDate+slot();
+    syncTime();
+    if($('dialog').open)return false;
+    if(!manual)follow();
+    if(before===activeDate+slot()){updateHint();return false}
+    show();return true;
+  }
   function render(){
+    syncTime();
     if(!state||local)restore();
+    follow();
     root.innerHTML=`
       <header class="az-head">
         <h1>الأذكار</h1>
@@ -83,6 +190,8 @@ const MihrabAdhkar=(()=>{
       <div class="az-groups" role="group" aria-label="أقسام الأذكار">
         ${Object.entries(groups).map(([name,g])=>`<button data-group="${name}">${svg(g.icon)}${g.name}</button>`).join('')}
       </div>
+      <button id="az-auto" hidden></button>
+      <p id="az-unavailable" hidden>المواقيت غير متاحة. اختر القسم يدويًا.</p>
       <label id="az-prayer-row" hidden>أذكار بعد صلاة
         <select id="az-prayer">${PORDER.map(p=>`<option value="${p}">${PL[p]}</option>`).join('')}</select>
       </label>
@@ -109,17 +218,13 @@ const MihrabAdhkar=(()=>{
         <form method="dialog"><button id="az-cancel" autofocus>إلغاء</button><button id="az-confirm">تصفير</button></form>
       </dialog>`;
     $('notice').hidden=local;
-    $('prayer').onchange=e=>{if(checkDay())return;state.prayer=e.target.value;saveDay();show()};
-    if(!checkDay())show();
-  }
-  function checkDay(){
-    if(!state||day()===state.date)return false;
-    if($('dialog').open)$('dialog').close();
-    state.date=day();state.sessions={};show();
-    return true;
+    $('prayer').onchange=e=>{syncTime();selectGroup('prayer',e.target.value)};
+    $('dialog').onclose=checkDay;
+    show();
   }
   function show(){
     const items=list(),item=current(),index=session().index;
+    updateHint();
     root.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===state.group));
     $('prayer-row').hidden=state.group!=='prayer';
     $('prayer').value=state.prayer;
@@ -160,32 +265,60 @@ const MihrabAdhkar=(()=>{
     const item=current(),value=count(item),total=maximum(item),done=value===total;
     const finished=list().filter(i=>count(i)===maximum(i)).length;
     $('toggle').setAttribute('aria-checked',state.counter);
-    $('actions').hidden=!state.counter||!ready;
+    $('actions').hidden=!state.counter||(!ready&&!session().back);
+    $('add').hidden=!ready;
     $('add').setAttribute('aria-disabled',done);
     $('word').textContent=done?'مكتمل':item.surah?'قرأت السورة':item.repeat?'قرأت الذكر':'تمّ';
     $('meter').hidden=!item.repeat;
     $('meter').style.setProperty('--angle',(value/total*360)+'deg');
     $('meter').textContent=number(value);
-    $('undo').disabled=!value;
+    $('undo').disabled=!value&&!session().back;
     $('status').textContent=!state.counter||!ready?'':done?'اكتمل':item.repeat?number(value)+' من '+number(total):'';
     $('add').setAttribute('aria-label',done?'مكتمل':($('word').textContent+' '+$('status').textContent).trim());
-    $('summary').textContent=state.counter?(finished===list().length?'اكتملت أذكار '+label():'أنجزت اليوم '+number(finished)+' من '+number(list().length)):'وضع القراءة';
+    $('summary').textContent=state.counter?(finished===list().length?'اكتملت أذكار '+label():'أنجزت '+number(finished)+' من '+number(list().length)):'وضع القراءة';
     $('reset').hidden=!state.counter||!list().some(count);
     list().forEach((entry,i)=>$('track').children[i].classList.toggle('done',state.counter&&count(entry)===maximum(entry)));
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
-    if(!b||checkDay())return;
-    if(b.dataset.group){state.group=b.dataset.group;saveDay();show();return}
+    if(!b||!state)return;
+    if(b.dataset.group){
+      syncTime();
+      selectGroup(b.dataset.group,b.dataset.group==='prayer'?context.last?.prayer||state.prayer:state.prayer);
+      return;
+    }
+    if(b.id==='az-auto'){
+      syncTime();follow();show();
+      root.querySelector('[data-group][aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
+    if(Date.now()>=context.next&&checkDay())return;
     const s=session(),item=current();
     switch(b.id){
       case 'az-toggle':state.counter=!state.counter;break;
       case 'az-add':
+        if(!ready||!state.counter||count(item)>=maximum(item))return;
+        s.back=false;
+        s.counts[item.id]=count(item)+1;
+        if(count(item)===maximum(item)&&s.index<list().length-1){
+          s.index++;s.back=true;
+          saveDay();show();
+          $('title').scrollIntoView({block:'nearest'});return;
+        }
+        break;
       case 'az-undo':
-        if(!ready||!state.counter||b.getAttribute('aria-disabled')==='true')return;
-        s.counts[item.id]=clamp(count(item)+(b.id==='az-add'?1:-1),maximum(item));break;
+        if(!state.counter)return;
+        if(s.back&&s.index>0){
+          s.index--;s.back=false;
+          const previous=current();
+          s.counts[previous.id]=Math.max(0,count(previous)-1);
+          saveDay();show();$('title').scrollIntoView({block:'nearest'});return;
+        }
+        if(!ready||!count(item))return;
+        s.counts[item.id]=count(item)-1;break;
       case 'az-next':
       case 'az-prev':
+        s.back=false;
         s.index=clamp(s.index+(b.id==='az-next'?1:-1),list().length-1);
         saveDay();show();
         if(b.disabled)$(b.id==='az-next'?'prev':'next').focus({preventScroll:true});
@@ -193,33 +326,51 @@ const MihrabAdhkar=(()=>{
       case 'az-retry':show();return;
       case 'az-reset':$('question').textContent='تصفير أذكار '+label()+'؟';$('dialog').showModal();return;
       case 'az-confirm':
-        $('dialog').close();delete state.sessions[slot()];saveDay();show();
+        $('dialog').close();delete bucket()[slot()];saveDay();show();
         root.querySelector('[data-group][aria-pressed=true]').focus();return;
       default:return;
     }
     saveDay();refresh();
   });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&curPage==='adhkar')checkDay()});
+  document.addEventListener('visibilitychange',()=>document.hidden?leave():checkDay());
+  window.addEventListener('pagehide',leave);
+  window.addEventListener('pageshow',checkDay);
+  window.addEventListener('focus',checkDay);
   // A portable session is limited to this catalogue and its actual repeat counts.
   function backupSession(saved){
     const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
     const check=ok=>{if(!ok)throw Error('Invalid adhkar session')};
     check(object(saved)&&typeof saved.group==='string'&&Object.prototype.hasOwnProperty.call(groups,saved.group)&&
       PORDER.includes(saved.prayer)&&typeof saved.counter==='boolean'&&object(saved.sessions));
-    const sessions={};
-    for(const [slot,s] of Object.entries(saved.sessions)){
-      const group=PORDER.includes(slot)?groups.prayer:slot!=='prayer'&&Object.prototype.hasOwnProperty.call(groups,slot)&&groups[slot];
-      check(group&&object(s)&&object(s.counts)&&Number.isInteger(s.index)&&s.index>=0&&s.index<group.items.length);
-      const counts={};
-      for(const [id,n] of Object.entries(s.counts)){
-        const item=group.items.find(i=>i.id===id);
-        check(item&&Number.isInteger(n)&&n>=0&&n<=maximum(item));
-        counts[id]=n;
+    function readSessions(input){
+      check(object(input));
+      const result={};
+      for(const [slot,s] of Object.entries(input)){
+        const group=PORDER.includes(slot)?groups.prayer:slot!=='prayer'&&Object.prototype.hasOwnProperty.call(groups,slot)&&groups[slot];
+        check(group&&object(s)&&object(s.counts)&&Number.isInteger(s.index)&&s.index>=0&&s.index<group.items.length);
+        const counts={};
+        for(const [id,n] of Object.entries(s.counts)){
+          const item=group.items.find(i=>i.id===id);
+          check(item&&Number.isInteger(n)&&n>=0&&n<=maximum(item));
+          counts[id]=n;
+        }
+        result[slot]={counts,index:s.index};
+        if(s.back===true){
+          const previous=group.items[s.index-1];
+          check(previous&&counts[previous.id]===maximum(previous));
+          result[slot].back=true;
+        }
       }
-      sessions[slot]={counts,index:s.index};
+      return result;
     }
     const {date,group,prayer,counter}=saved;
-    return {date,group,prayer,counter,sessions};
+    const copy={date,group,prayer,counter,sessions:readSessions(saved.sessions)};
+    if(saved.previous!==undefined){
+      const prior=readSessions(saved.previous);
+      copy.previous={};
+      for(const slot of ['isha','sleep'])if(prior[slot])copy.previous[slot]=prior[slot];
+    }
+    return copy;
   }
-  return Object.freeze({render,checkDay,backupSession,key});
+  return Object.freeze({render,checkDay,leave,backupSession,key});
 })();

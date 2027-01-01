@@ -640,7 +640,9 @@ const MihrabUI=(()=>{
     <span class="sr-s" id="viewPositionNote">خط رفيع يبيّن موضعك في المصحف أو المقطع، ويختفي إذا ظهر المقطع كاملًا.</span></span>
    <span class="toggle"><input type="checkbox" role="switch" id="viewPosition" aria-labelledby="viewPositionTitle" aria-describedby="viewPositionNote" ${viewPosition?'checked':''} onchange="MihrabUI.setViewPosition(this.checked)"><span class="tslider"></span></span>
   </label>`;
-  return `<div class="sr"><label for="motionMode" class="sr-l">حركة الواجهة</label><select id="motionMode" onchange="MihrabUI.setMode(this.value)">${[['full','مفعّلة'],['system','حسب الجهاز'],['quiet','مخفّفة']].map(([v,label])=>`<option value="${v}" ${mode===v?'selected':''}>${label}</option>`).join('')}</select></div>`+positionOption+(native()?`<div class="sr"><span>محراب <bdi>${window.__mihrabInstalledVersion}</bdi></span><button class="btn btn-ghost btn-sm" type="button" onclick="MihrabUI.check(true)">التحقق من التحديثات</button></div>`:'')
+  return `<div class="sr"><label for="motionMode" class="sr-l">حركة الواجهة</label><select id="motionMode" onchange="MihrabUI.setMode(this.value)">${[['full','مفعّلة'],['system','حسب الجهاز'],['quiet','مخفّفة']].map(([v,label])=>`<option value="${v}" ${mode===v?'selected':''}>${label}</option>`).join('')}</select></div>`+positionOption;
+ }
+ function updateRow(){return (native()?`<div class="sr"><span>محراب <bdi>${window.__mihrabInstalledVersion}</bdi></span><button class="btn btn-ghost btn-sm" type="button" onclick="MihrabUI.check(true)">التحقق من التحديثات</button></div>`:'')
  }
  const box=document.getElementById('noticeRail'),banner=document.getElementById('upgrade'),link=document.getElementById('getRelease');
  let pending=false,last=0,shown='',exitTimer,requested=false;
@@ -709,7 +711,7 @@ const MihrabUI=(()=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   setInterval(()=>check(),30*60000)
  });
- return {reduce,position,settings,setMode,check,setViewPosition,setAppearance,get viewPosition(){return viewPosition}}
+ return {reduce,position,settings,updateRow,native,setMode,check,setViewPosition,setAppearance,get viewPosition(){return viewPosition}}
 })();
 
 </script>
@@ -725,7 +727,7 @@ function getCityOpts(sel){
   const all = new Set([...SAUDI_CITIES]);
   if(ST.city && !all.has(ST.city)) all.add(ST.city);
   Array.from(all).sort((a,b)=>a.localeCompare(b,'ar')).forEach(c => {
-    opts += `<option value="${c}" ${c===sel?'selected':''}>${c}</option>`;
+    opts += `<option value="${escAttr(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`;
   });
   return opts;
 }
@@ -921,7 +923,8 @@ function updateDates(){
 }
 
 /* ===== NAVIGATION ===== */
-function goto(p){
+function goto(p,section){
+  if(curPage==='settings'&&!section)SettingsHub.reset();
   if(curPage==='adhkar'&&p!=='adhkar')MihrabAdhkar.leave();
   if(p!=='quran'&&typeof MushafReader!=='undefined')MushafReader.leave();
   document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
@@ -933,7 +936,7 @@ function goto(p){
   curPage=p;if(p!=='home' && typeof MihrabScene!=='undefined')MihrabScene.leave();window.scrollTo(0,0);
   if(p==='home')renderHome();
   if(p==='cal')renderCal();
-  if(p==='settings')renderSettings();
+  if(p==='settings'){ensurePrayerTimes();renderSettings()}
   if(p==='quran')MihrabQuran.render();
   if(p==='adhkar')MihrabAdhkar.render();
 }
@@ -2100,7 +2103,7 @@ ${ST.city?`<div class="npc-city">${esc(ST.city)}</div>`:''}<div class="npc-city"
     npcH=`<div class="ns-card"><div class="ns-icon"></div><p>حدّث موقعك لحساب مواقيت الغد دون اتصال.</p><button class="btn btn-main" onclick="requestGeolocation()"> تحديد موقعي</button></div>`;
   }
   const times=hasPT?`<section class="today-times"><h2>مواقيت اليوم</h2>${PORDER.map(p=>`<div class="today-times-row ${nxt?.prayer===p&&!nxt.dayOffset?'is-next':''}"><span>${PL[p]}</span><bdi dir="ltr">${fmt12h(ST.prayerTimes[p])}</bdi></div>`).join('')}</section>`:'';
-  el.innerHTML=`${bannerH}<div class="screen-heading"><div><h1>قراءات الصلاة</h1></div><button class="btn btn-ghost" onclick="goto('settings')">اختيارات السور</button></div><div class="daily-layout"><section class="daily-reading"><h2 class="reading-section-label">قراءات الصلاة</h2>${focusReadings(nxt)}</section><aside class="daily-prayer" aria-label="مواقيت الصلاة">${npcH}${times}</aside></div>`;
+  el.innerHTML=`${bannerH}<div class="screen-heading"><div><h1>قراءات الصلاة</h1></div><button class="btn btn-ghost" onclick="MihrabScene.settings('readings')">اختيارات السور</button></div><div class="daily-layout"><section class="daily-reading"><h2 class="reading-section-label">قراءات الصلاة</h2>${focusReadings(nxt)}</section><aside class="daily-prayer" aria-label="مواقيت الصلاة">${npcH}${times}</aside></div>`;
   if(cntdTmr)clearInterval(cntdTmr);
   cntdTmr=null;
 
@@ -2502,8 +2505,8 @@ ${PrayerPlan.card(sl,di,si)}</div>`;
 }
 
 // Weekly Date Picker (Kavi Katiyar, 21st.dev), adapted to the existing RTL week and scroll snap.
+const dayLabels=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 function weekPicker(active){
-  const labels=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
   const strip=document.createElement('div');
   strip.className='week-picker';strip.dataset.week=ST.weekStart;
   strip.setAttribute('role','group');strip.setAttribute('aria-label','اختر يومًا من جدول القراءات');
@@ -2517,7 +2520,7 @@ function weekPicker(active){
     button.setAttribute('aria-controls','daycol-'+di);
     button.setAttribute('aria-label',DAYS[date.getDay()]+' '+fmtDate(date)+'، قراءات مؤكدة: '+confirmed);
     if(isToday(date))button.setAttribute('aria-current','date');
-    const label=document.createElement('span');label.textContent=labels[date.getDay()];
+    const label=document.createElement('span');label.textContent=dayLabels[date.getDay()];
     const number=document.createElement('b');number.textContent=String(date.getDate());
     const tick=document.createElement('i');tick.setAttribute('aria-hidden','true');
     tick.className=confirmed?'has-read':'';
@@ -2594,32 +2597,191 @@ ${PrayerPlan.weekHeader()}
 }
 
 /* ===== SETTINGS ===== */
-function renderSettings(){
-  if(ST.role==='muezzin')return renderMuezzinSettings();
-  ensurePrayerTimes();
-  const el=document.getElementById('settingsContent');
-  const ptOk=ST.prayerTimes&&Object.keys(ST.prayerTimes).length>0&&ST.prayerDate===todayStr();
-  el.innerHTML=`<div class="stitle"><div class="stline rev"></div><h2> الإعدادات</h2><div class="stline"></div></div>
-${PrayerPlan.offlineSettings()}
-${Ramadan.settings()}
-<div class="ss"><div class="ss-title">خصائص فقهية</div>
-<div class="sr"><div><div class="sr-l">تثبيت فجر الجمعة</div><div class="sr-s">السجدة كاملة (ر١) والإنسان (ر٢) تلقائياً</div></div><label class="toggle"><input type="checkbox" ${ST.fridayFajrLock!==false?'checked':''} onchange="ST.fridayFajrLock=this.checked;scheduleReadings();save();toast(this.checked?' فجر الجمعة مثبّت':' فجر الجمعة عشوائي')"/><span class="tslider"></span></label></div></div>
-<div class="ss"><div class="ss-title">مواقيت الصلاة</div>
-<div class="sr" style="flex-direction:column;align-items:stretch;gap:9px">
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-<div><div class="sr-l"> مدينتك الحالية</div><div class="sr-s">${ptOk?esc(ST.city)+' · '+prayerSourceLabel():' يحتاج تحديد المدينة'}</div></div></div>
-<button class="btn btn-main btn-sm" style="width:100%;justify-content:center;margin-bottom:4px" onclick="requestGeolocation()"> تحديد موقعي تلقائياً</button>
-<div style="text-align:center;color:var(--text3);font-size:.8rem;margin-bottom:4px">— أو اختر من القائمة —</div>
-<p class="sr-s">الحساب المحلي تقديري بإعدادات أم القرى، ويعمل بعد حفظ إحداثيات الموقع. يمكنك ضبط فروق الدقائق لمسجدك.</p>
-<button class="btn btn-ghost btn-sm" onclick="openTimeAdj()">⏱ ضبط دقائق الصلاة</button>
-<div class="city-row2"><select class="city-inp" id="cSet" onchange="if(this.value) fetchByCity(this.value)">${getCityOpts(ST.city)}</select></div>
-</div></div>
-
-<div class="ss"><div class="ss-title">قوائم السور المخصصة</div>
+/* Local settings navigation. Mount only the selected form, never the whole catalogue. */
+const SettingsHub=(()=>{
+ const root=document.getElementById('settingsContent');
+ const icons={
+  profile:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1c0-4 3-6 8-6s8 2 8 6v1',
+  prayer:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  iqama:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2',
+  alerts:'M9 19a3 3 0 0 0 6 0M4 17l2-4V9a6 6 0 0 1 12 0v4l2 4ZM12 3V1',
+  readings:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  passages:'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4ZM10 8h4m-4 4h4',
+  ramadan:'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12ZM17 3l.9 2.8L21 7l-3.1 1.1L17 11l-1-2.9L13 7l3-1.2Z',
+  offline:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  display:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v18m3-14v10m3-7v4',
+  backup:'M4 7c0-5 16-5 16 0S4 12 4 7Zm0 0v10c0 5 16 5 16 0V7M4 12c0 5 16 5 16 0',
+  about:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v5m0-9v.5',
+  next:'m14.5 6-6 6 6 6',back:'m10 5 7 7-7 7M5 12h12'
+ };
+ const icon=key=>`<svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+ let area='',origin=null;
+ const native=()=>!!MihrabUI.native();
+ function alertState(n){
+  if(!n.enabled)return 'متوقفة';
+  if(!('Notification' in window))return 'غير متاحة';
+  if(Notification.permission!=='granted')return Notification.permission==='denied'?'الإذن محظور':'تحتاج إلى إذن';
+  if(!Object.values(n.prayers).some(Boolean)||!(n.atAdhan||n.before||n.iqama))return 'بلا تنبيهات';
+  return '';
+ }
+ function catalogue(){
+  const mu=ST.role==='muezzin',n=R.settings(ST.notifications);
+  const count=Array.isArray(ST.passages)?ST.passages.length:0;
+  return [
+    ['المسجد',[
+     ['profile','المسجد والدور',mu?'اسم المسجد والملاحظات وتغيير الدور':'اسم المسجد وتغيير الدور',mu?'مؤذن':'إمام'],
+     ['prayer','الموقع والمواقيت','المدينة وتصحيح وقت الأذان',ST.city||'تحديد الموقع'],
+     ['iqama','مواعيد الإقامة','الفواصل المعتادة والتعديل ليوم محدد'],
+     ['alerts','التنبيهات والصوت','الأذان والإقامة والتذكير المسبق',alertState(n)||'مفعّلة']
+    ]],
+    ...(mu?[]:[['قراءات الإمام',[
+     ['readings','السور والركعات','قوائم الصلوات وتثبيت فجر الجمعة'],
+     ['passages','مقاطع الآيات','مقاطع مشهورة وإضافة مقطع مخصص',count?String(count):''],
+     ['ramadan','خطة رمضان','بداية الشهر وهدف القراءة'],
+     ['offline','القراءة دون إنترنت','فحص الجاهزية وحفظ صفحات الصلوات']
+    ]]]),
+    ['التطبيق',[
+     ['display','المظهر وإمكانية الوصول','الخط والتباين والحركة وأدوات القراءة'],
+     ['backup','البيانات والنسخ الاحتياطي','تصدير نسخة أو معاينتها واستعادتها'],
+     ['about',native()?'حول محراب والتحديثات':'حول محراب',native()?'الإصدار المثبّت والتحقق من التحديثات':'معلومات التطبيق وطريقة حفظ البيانات',native()?window.__mihrabInstalledVersion:'']
+    ]]
+  ];
+ }
+ function index(groups){
+  const mu=ST.role==='muezzin';
+  const row=([key,title,note,value])=>`<button type="button" class="pref-link" data-panel="${key}">
+   ${icon(key)}<span class="pref-caption"><strong>${title}</strong><small>${esc(note)}</small></span>
+   ${value?`<bdi class="pref-value" title="${escAttr(value)}">${esc(value)}</bdi>`:''}${icon('next')}</button>`;
+  return `<div class="pref-heading"><h1 tabindex="-1">الإعدادات</h1>
+     <button class="btn btn-ghost btn-sm" type="button" onclick="beginSetup(true)">${mu?'إعداد المسجد':'إعداد القراءات'}</button></div>
+   <div class="pref-directory">${groups.map(([title,items],i)=>`<section class="pref-group" aria-labelledby="pref-group-${i}">
+    <h2 id="pref-group-${i}">${title}</h2><div>${items.map(row).join('')}</div></section>`).join('')}</div>`;
+ }
+ function restore(page,y,focus){
+  if(curPage!==page)return;
+  focus?.focus({preventScroll:true});
+  const scroll=()=>{if(curPage===page)window.scrollTo({top:y,behavior:'instant'})};
+  scroll();requestAnimationFrame(scroll);
+ }
+ function reset(){
+  if(root.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))document.activeElement.blur();
+  const pushed=area&&history.state?.mihrabSettings===area;
+  area='';origin=null;
+  if(pushed)history.back();
+ }
+ function open(key){
+  const mu=ST.role==='muezzin';
+  if(!catalogue().some(([,list])=>list.some(([id])=>id===key)))return;
+  const from=curPage;
+  const trigger=document.activeElement;
+  origin={page:from,top:window.scrollY,trigger,mu,shortcut:trigger.closest('[data-pref]')?.dataset.pref};
+  area=key;
+  try{history.pushState({...history.state,mihrabSettings:key},'')}catch{}
+  if(from==='settings')renderSettings();else goto('settings',key);
+  restore('settings',0,root.querySelector('h1'));
+ }
+ function back(){
+  if(!area)return;
+  const previous=origin,link=area;
+  reset();
+  if(previous.page==='settings')renderSettings();else goto(previous.page);
+  const target=previous.page==='settings'?root.querySelector('[data-panel="'+link+'"]'):
+   previous.trigger?.isConnected&&previous.trigger!==document.body?previous.trigger:
+   (previous.shortcut&&document.querySelector('#pg-'+previous.page+' [data-pref="'+previous.shortcut+'"]'))||document.querySelector('#nav-'+previous.page);
+  restore(previous.page,previous.top,target);
+ }
+ window.addEventListener('popstate',()=>{
+  if(curPage==='settings'&&area&&history.state?.mihrabSettings!==area)back()
+ });
+ root.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-panel]');
+  if(button)open(button.dataset.panel);
+  else if(event.target.closest('.pref-back'))back();
+ });
+ root.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&area&&!root.closest('[inert]')&&!document.querySelector('dialog[open]')){
+   event.preventDefault();back()
+  }
+ });
+ function render(){
+  if(curPage!=='settings')return;
+  if(origin&&origin.mu!==(ST.role==='muezzin'))reset();
+  const groups=catalogue(),entry=area&&groups.flatMap(([,list])=>list).find(([id])=>id===area);
+  const same=root.dataset.panel===area&&root.dataset.role===ST.role;
+  const focused=root.contains(document.activeElement)?document.activeElement:null;
+  const y=window.scrollY;
+  const saved=new Map();
+  if(same){
+   // Preserve an unfinished passage, search and active edits across permission/time refreshes.
+   for(const el of root.querySelectorAll('#ss2,#customPassage input,#customPassage select,input:focus,textarea:focus')){
+    if(el.id&&!['checkbox','radio','file'].includes(el.type))saved.set(el.id,el.value)
+   }
+   if(area==='profile'&&focused?.matches('input,textarea'))return;
+  }
+  const heights=same?[...root.querySelectorAll('.stbl-wrap,#catalogRows,.plist')].map(e=>e.scrollTop):[];
+  root.dataset.panel=area;
+  root.dataset.role=ST.role;
+  if(!entry){
+    root.innerHTML=index(groups);
+  }else{
+   const [key,title]=entry;
+   const parent=origin.page==='settings'?'الإعدادات':origin.page==='cal'?(ST.role==='muezzin'?'المواقيت':'التقويم'):'الرئيسية';
+   root.innerHTML=`<div class="pref-detail settings-section" id="settings-${key}">
+    <header class="pref-bar"><button class="pref-back" type="button" aria-label="العودة إلى ${parent}">${icon('back')}${parent}</button>
+    ${icon(key)}</header><h1 tabindex="-1">${title}</h1>
+    <div class="settings-section-fields">${settingFields(key)}</div></div>`;
+   for(const [id,value] of saved){const el=document.getElementById(id);if(el)el.value=value}
+   if(key==='readings')renderSTbl();
+   if(key==='passages')renderPsgList();
+   root.querySelectorAll('.stbl-wrap,#catalogRows,.plist').forEach((el,i)=>el.scrollTop=heights[i]||0);
+  }
+  if(same){
+   const target=focused?.id?document.getElementById(focused.id):
+    focused?.dataset.pool?root.querySelector('[data-pool="'+focused.dataset.pool+'"]'):
+    focused?.dataset.panel?root.querySelector('[data-panel="'+focused.dataset.panel+'"]'):null;
+   if(target&&focused?.isConnected===false){
+    target.focus({preventScroll:true});
+    if(focused.selectionStart!=null)target.setSelectionRange(focused.selectionStart,focused.selectionEnd)
+   }
+   if(window.scrollY!==y)window.scrollTo({top:y,behavior:'instant'});
+  }else if(curPage==='settings'&&typeof MihrabMotion!=='undefined'){
+   MihrabMotion.animate(root.firstElementChild,[{opacity:.55,transform:'translateX('+(area?-9:9)+'px)'},{opacity:1,transform:'none'}],{duration:175})
+  }
+ }
+ return {open,render,reset,alertState};
+})();
+function renderSettings(){SettingsHub.render()}
+function settingFields(key){
+ switch(key){
+  case 'profile':return `<div class="ss"><div class="sr"><div><div class="sr-l">${ST.role==='muezzin'?'وضع المؤذن':'وضع الإمام'}</div><div class="sr-s">يمكنك التبديل مع الاحتفاظ بجدول القراءة وإعداداتك.</div></div><button class="btn btn-ghost btn-sm" onclick="showRolePicker()">تغيير الدور</button></div>
+    <div class="pref-form">
+     <label for="mosqueName">اسم المسجد <small>اختياري</small></label>
+     <input id="mosqueName" class="sbox2" maxlength="80" value="${escAttr(ST.mosqueName)}" onchange="ST.mosqueName=this.value.slice(0,80);save()">
+     ${ST.role==='muezzin'?`<label for="mosqueNotes">ملاحظات المسجد</label>
+     <textarea class="mu-notes" id="mosqueNotes" maxlength="1000" rows="4" placeholder="موعد الفتح أو تذكير بالتجهيز" onchange="ST.mosqueNotes=this.value.slice(0,1000);save()">${esc(ST.mosqueNotes)}</textarea>`:''}
+     <p class="sr-s">تُحفظ التعديلات تلقائيًا على هذا الجهاز.</p>
+    </div></div>`;
+  case 'prayer':{
+   const row=dailyTimes()[0];
+   return `<div class="ss"><div class="pref-form">
+    <label for="cSet">مدينة المسجد</label>
+    <select class="city-inp" id="cSet" onchange="if(this.value)fetchByCity(this.value)">${getCityOpts(ST.city)}</select>
+    <p class="sr-s">${row?esc(ST.city)+' · '+prayerSourceLabel(row.source):'حدّد موقع المسجد أو اختر مدينة لعرض المواقيت.'}</p>
+    <button class="btn btn-main" type="button" onclick="requestGeolocation()">تحديد موقعي تلقائيًا</button>
+    </div></div>
+    <div class="ss"><div class="pref-form">
+    <h2>تصحيح توقيت الأذان</h2>
+    <p class="sr-s">يعمل الحساب المحلي بعد حفظ الموقع. يمكنك تقديم الأذان أو تأخيره لكل صلاة بالدقائق.</p>
+    <button class="btn btn-ghost" type="button" onclick="openTimeAdj()">ضبط دقائق الصلاة</button>
+    </div></div>`
+  }
+  case 'iqama':return `<div class="ss"><div class="ss-title">فواصل الإقامة بعد الأذان</div><section class="mu-panel">${PORDER.map(p=>`<div class="mu-switch-row"><label for="iq-${p}">${PL[p]} <span class="sr-s">دقيقة</span></label><input id="iq-${p}" class="mu-input" type="number" min="0" max="90" value="${ST.iqamaMinutes[p]}" onchange="changeIqama('${p}',this.value)"></div>`).join('')}<p class="mu-source">هذه فواصل أولية قابلة للتعديل وليست موعداً رسمياً. الجمعة مستثناة من الإقامة التلقائية.</p><div id="iqDates">${IqamaDay.html()}</div></section></div>`;
+  case 'alerts':return notificationSettingsHTML();
+  case 'readings':return `<div class="ss"><div class="ss-title">قوائم السور المخصصة</div>
 <div class="pool-tabs">
-  <button class="ptab ${curPoolTab==='fajr'?'active':''}" onclick="curPoolTab='fajr';renderSettings()"> الفجر</button>
-  <button class="ptab ${curPoolTab==='maghrib'?'active':''}" onclick="curPoolTab='maghrib';renderSettings()"> المغرب</button>
-  <button class="ptab ${curPoolTab==='isha'?'active':''}" onclick="curPoolTab='isha';renderSettings()"> العشاء</button>
+  <button class="ptab ${curPoolTab==='fajr'?'active':''}" aria-pressed="${curPoolTab==='fajr'}" data-pool="fajr" onclick="curPoolTab='fajr';renderSettings()"> الفجر</button>
+  <button class="ptab ${curPoolTab==='maghrib'?'active':''}" aria-pressed="${curPoolTab==='maghrib'}" data-pool="maghrib" onclick="curPoolTab='maghrib';renderSettings()"> المغرب</button>
+  <button class="ptab ${curPoolTab==='isha'?'active':''}" aria-pressed="${curPoolTab==='isha'}" data-pool="isha" onclick="curPoolTab='isha';renderSettings()"> العشاء</button>
 </div>
 <input class="sbox2" id="ss2" aria-label="البحث في قائمة السور" placeholder=" ابحث بالاسم أو الرقم..." oninput="renderSTbl()"/>
 <div class="stbl-wrap">
@@ -2630,26 +2792,34 @@ ${Ramadan.settings()}
     <tbody id="stbody"></tbody>
   </table>
 </div>
-<div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="addMuf()"> إضافة المفصل</button><button class="btn btn-ghost btn-sm" onclick="clrPool()"> مسح</button></div></div>
-
-<div class="ss" id="passageBlock"><div class="ss-title">إضافة مقاطع</div>
+<div class="pref-pool-actions"><button class="btn btn-ghost btn-sm" onclick="addMuf()"> إضافة المفصل</button><button class="btn btn-ghost btn-sm" onclick="clrPool()">مسح القائمة</button></div></div><div class="ss"><div class="ss-title">خصائص فقهية</div>
+<div class="sr"><div><div class="sr-l">تثبيت فجر الجمعة</div><div class="sr-s">السجدة كاملة (ر١) والإنسان (ر٢) تلقائياً</div></div><label class="toggle"><input type="checkbox" aria-label="تثبيت فجر الجمعة" ${ST.fridayFajrLock!==false?'checked':''} onchange="ST.fridayFajrLock=this.checked;scheduleReadings();save();toast(this.checked?' فجر الجمعة مثبّت':' فجر الجمعة عشوائي')"/><span class="tslider"></span></label></div></div>`;
+  case 'passages':return `<div class="ss" id="passageBlock"><div class="ss-title">إضافة مقاطع</div>
 ${passageTabs()}
 <div id="customPassage" hidden>
 <div class="frow2">
-  <div class="fg"><label>السورة</label><select id="psSur">${SUR.map(s=>`<option value="${s.n}">${s.n}. ${s.name}</option>`).join('')}</select></div>
-  <div class="fg"><label>من</label><input id="psF" type="number" min="1" placeholder="1"/></div>
-  <div class="fg"><label>إلى</label><input id="psT" type="number" min="1" placeholder="10"/></div>
-  <div class="fg"><label>الصلاة</label><select id="psPr" onchange="chooseCatalogPrayer(this.value)"><option value="fajr">الفجر</option><option value="maghrib">المغرب</option><option value="isha">العشاء</option></select></div>
-  <div class="fg"><label>الركعة</label><select id="psRk"><option value="r1">الأولى</option><option value="r2">الثانية</option></select></div>
+  <div class="fg"><label for="psSur">السورة</label><select id="psSur">${SUR.map(s=>`<option value="${s.n}">${s.n}. ${s.name}</option>`).join('')}</select></div>
+  <div class="fg"><label for="psF">من</label><input id="psF" type="number" min="1" placeholder="1"/></div>
+  <div class="fg"><label for="psT">إلى</label><input id="psT" type="number" min="1" placeholder="10"/></div>
+  <div class="fg"><label for="psPr">الصلاة</label><select id="psPr" onchange="chooseCatalogPrayer(this.value)"><option value="fajr">الفجر</option><option value="maghrib">المغرب</option><option value="isha">العشاء</option></select></div>
+  <div class="fg"><label for="psRk">الركعة</label><select id="psRk"><option value="r1">الأولى</option><option value="r2">الثانية</option></select></div>
 </div>
 <button class="btn btn-main btn-sm" onclick="addPsg()" style="margin-bottom:9px"> حفظ المقطع</button>
-</div><h3>مقاطعي المحفوظة</h3><div class="plist" id="plistEl"></div></div>
-<div class="ss"><div class="ss-title">النسخ الاحتياطي</div>
+</div><h3>مقاطعي المحفوظة</h3><div class="plist" id="plistEl"></div></div>`;
+  case 'ramadan':return Ramadan.settings();
+  case 'offline':return PrayerPlan.offlineSettings()+`<div class="ss">
+   <div class="pref-form"><h2>حفظ القراءات</h2>
+   <p class="sr-s">احفظ صفحات اليوم أو الأسبوع على جهازك قبل الذهاب إلى المسجد.</p>
+   <button class="btn btn-main" aria-haspopup="dialog" onclick="ReadingDownloads.open()">اختيار الصفحات للحفظ</button></div></div>`;
+  case 'display':return `<div class="ss">${MihrabUI.settings()}</div>`;
+  case 'backup':return `<div class="ss"><div class="ss-title">النسخ الاحتياطي</div>
 <div class="sr"><div><div class="sr-l">تصدير</div><div class="sr-s">ملف JSON يتضمن سجلك وملاحظاتك. احفظه في مكان خاص.</div></div><button class="btn btn-ghost btn-sm" onclick="exportData()"> تصدير</button></div>
-<div class="sr"><div><div class="sr-l">استيراد</div><div class="sr-s">عاين النسخة قبل استعادتها · حتى ٤ ميغابايت</div></div><button class="btn btn-ghost btn-sm" onclick="importData()"> معاينة</button></div></div>
-<div style="height:12px"></div>`;
-  el.insertAdjacentHTML('afterbegin',sharedRoleSettingsHTML());
-  renderSTbl();renderPsgList();
+<div class="sr"><div><div class="sr-l">استيراد</div><div class="sr-s">عاين النسخة قبل استعادتها · حتى ٤ ميغابايت</div></div><button class="btn btn-ghost btn-sm" onclick="importData()"> معاينة</button></div></div>`;
+  case 'about':return `<div class="ss">${MihrabUI.updateRow()}<div class="pref-form">
+    <h2>محراب</h2><p class="sr-s">مواقيت المسجد وتنظيم القراءات للإمام والمؤذن.</p>
+    <p class="sr-s">يُحفظ جدولك وسجل قراءاتك محليًا. صدّر نسخة احتياطية من إعدادات البيانات قبل نقل محراب أو مسح بياناته.</p>
+   </div></div>`;
+ }
 }
 function renderSTbl(){
   const q=(document.getElementById('ss2')?.value||'').trim();
@@ -2663,8 +2833,8 @@ function renderSTbl(){
     return `<tr class="${(inR1||inR2)?'inp':''}">
       <td class="snum">${s.n}</td>
       <td style="font-family:var(--saudi);font-size:1rem">${s.name} <span style="color:var(--text3);font-size:.7rem;margin-right:4px">${s.a} آية</span>${SAJDAH.has(s.n)?'<span style="color:#FFB070;font-size:.7rem;margin-right:4px">※</span>':''}</td>
-      <td style="text-align:center"><label class="ptog"><input type="checkbox" ${inR1?'checked':''} onchange="togR(${s.n},'r1',this.checked)"/></label></td>
-      <td style="text-align:center"><label class="ptog"><input type="checkbox" ${inR2?'checked':''} onchange="togR(${s.n},'r2',this.checked)"/></label></td>
+      <td style="text-align:center"><label class="ptog"><input type="checkbox" ${inR1?'checked':''} aria-label="${s.name}، الركعة الأولى" onchange="togR(${s.n},'r1',this.checked)"/></label></td>
+      <td style="text-align:center"><label class="ptog"><input type="checkbox" ${inR2?'checked':''} aria-label="${s.name}، الركعة الثانية" onchange="togR(${s.n},'r2',this.checked)"/></label></td>
     </tr>`;
   }).join('');
 }
@@ -2745,7 +2915,7 @@ function toggleCatalog(box){
   }
  }else{
   const matching=ST.passages.filter(p=>passageMatch(p,item,pr,rk));
-  matching.forEach(p=>delPsg(p.id));toast('أُزيل المقطع من اختيارات '+PL[pr])
+  if(matching.map(p=>delPsg(p.id)).some(Boolean))toast('أُزيل المقطع من اختيارات '+PL[pr])
  }
  chooseCatalogPrayer(pr)
 }
@@ -2766,9 +2936,10 @@ function addPsg(){
 }
 function delPsg(id){
   const removed=ST.passages.find(p=>p.id===id);
+  if(!removed||!confirm('إزالة مقطع '+removed.sname+' ('+removed.from+'–'+removed.to+') من اختيارات '+PL[removed.prayer]+'؟'))return false;
   ST.passages=ST.passages.filter(p=>p.id!==id);
-  if(removed)scheduleReadings({exclude:{pr:removed.prayer,rk:removed.rakah,id:'p'+id}});
-  save();renderPsgList();
+  scheduleReadings({exclude:{pr:removed.prayer,rk:removed.rakah,id:'p'+id}});
+  save();renderPsgList();return true;
 }
 function renderPsgList(){
   const el=document.getElementById('plistEl');if(!el)return;
@@ -2937,18 +3108,36 @@ function logToday(){const key=R.key(R.civil());const log=ST.muezzinLog[key];if(!
 function markMu(key,value){if(!['ready','audio','clean',...PORDER.flatMap(p=>[p+'-adhan',p+'-iqama'])].includes(key))return;logToday()[key]=!!value;save();if(curPage==='home')renderMuezzinHome();else renderMuezzinTimes();}
 function muTable(day=R.civil(),tracking=false){
  const rows=dailyTimes(day),log=logToday(),next=nextMuEvent();
- if(!rows.length)return '<div class="mu-empty">حدّد المدينة أو موقع المسجد لعرض المواقيت.<br><button class="btn btn-main" style="margin-top:12px" onclick="goto(\'settings\')">ضبط الموقع</button></div>';
+ if(!rows.length)return '<div class="mu-empty">حدّد المدينة أو موقع المسجد لعرض المواقيت.<br><button class="btn btn-main" style="margin-top:12px" onclick="MihrabScene.settings(\'prayer\')">ضبط الموقع</button></div>';
  return `<table class="mu-table"><thead><tr><th>الصلاة</th><th>الأذان</th><th>الإقامة</th>${tracking?'<th>أذّنت</th>':''}</tr></thead><tbody>${rows.map(t=>`<tr class="${next?.day===t.day&&next.prayer===t.prayer?'mu-current':''}"><td>${t.label}</td><td class="mu-time">${clockLabel(t.adhan)}</td><td class="mu-time">${t.iqama===null?'يحددها المسجد':clockLabel(t.iqama)}${t.overridden?IqamaDay.badge:''}</td>${tracking?`<td><button class="mu-check" aria-label="تسجيل أذان ${t.label}" aria-pressed="${log[t.prayer+'-adhan']===true}" onclick="markMu('${t.prayer}-adhan',${!log[t.prayer+'-adhan']})">${log[t.prayer+'-adhan']?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg>':'تسجيل'}</button></td>`:''}</tr>`).join('')}</tbody></table><p class="mu-source">${prayerSourceLabel(rows[0].source)} · الإقامة حسب إعداد مسجدك${rows.some(t=>t.iqama===null)?'؛ موعد إقامة الجمعة يحدد في المسجد.':'.'}</p>`;
 }
 function renderMuezzinHome(){renderHome()}
 function compactMuHome(){
  ensurePrayerTimes();const next=nextMuEvent(),log=logToday(),done=PORDER.filter(p=>log[p+'-adhan']).length;
- const hero=next?`<section class="mu-hero">${prayerArch}<div class="mu-kicker">${next.kind==='adhan'?'الأذان القادم':'الإقامة القادمة'}${next.day!==R.key(R.civil())?' · غداً':''}</div><h2>${next.label}</h2><div class="mu-count" id="muCountdown" data-at="${next.at}">${remainingLabel(next.at)}</div><div class="mu-meta">${next.kind==='adhan'?'الأذان':'الإقامة'} ${clockLabel(next.at)} · ${esc(ST.city||'موقع المسجد')}</div><div class="mu-source">${prayerSourceLabel(next.source)}</div>${next.kind==='iqama'?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="markMu('${next.prayer}-adhan',true)">${log[next.prayer+'-adhan']?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> تم تسجيل الأذان':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> سجّل أنني أذّنت'}</button>`:''}</section>`:'<section class="mu-hero"><h2>مرحباً بمؤذن المسجد</h2><p class="mu-meta">حدّد موقع المسجد ثم اضبط فواصل الإقامة.</p><button class="btn btn-main" style="margin-top:15px" onclick="goto(\'settings\')">ابدأ بضبط المسجد</button></section>';
- document.getElementById('homeContent').innerHTML=`<div class="mu-top"><h1>${esc(ST.mosqueName||'يومك في المسجد')}</h1><span class="mu-chip">المؤذن</span></div><div class="mu-home-grid"><div>${hero}<section class="mu-panel"><h3>صلوات اليوم <span style="float:left;font-size:.85rem;color:var(--text2)"><bdi dir="ltr">${done} / 5</bdi> أذانات مسجلة</span></h3>${muTable(R.civil(),true)}</section></div><div><section class="mu-panel"><h3>الاستعداد للصلاة</h3>${[['ready','تجهيز المصلى وفتح المسجد'],['audio','التأكد من الميكروفون والصوت'],['clean','تفقد الإنارة ونظافة المكان']].map(([k,label])=>`<label class="mu-task"><input type="checkbox" ${log[k]?'checked':''} onchange="markMu('${k}',this.checked)"><span>${label}</span></label>`).join('')}<p class="mu-source">قائمة شخصية تتجدد كل يوم. التسجيل هنا لا يشغّل الأذان.</p></section><section class="mu-panel"><h3>تنبيهات الصلاة</h3><p class="mu-meta">${ST.notifications.enabled?'تنبيه الأذان'+(ST.notifications.before?'، وتذكير قبله بـ '+ST.notifications.lead+' دقائق.':'.'):'فعّل تنبيه الأذان والتذكير قبله من الإعدادات.'}</p><p class="mu-source">${notificationStatus()}</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="goto('settings')">ضبط التنبيهات</button></section>${ST.mosqueNotes?`<section class="mu-panel"><h3>ملاحظات المسجد</h3><p style="white-space:pre-wrap">${esc(ST.mosqueNotes)}</p></section>`:''}</div></div>`;
+ const hero=next?`<section class="mu-hero">${prayerArch}<div class="mu-kicker">${next.kind==='adhan'?'الأذان القادم':'الإقامة القادمة'}${next.day!==R.key(R.civil())?' · غداً':''}</div><h2>${next.label}</h2><div class="mu-count" id="muCountdown" data-at="${next.at}">${remainingLabel(next.at)}</div><div class="mu-meta">${next.kind==='adhan'?'الأذان':'الإقامة'} ${clockLabel(next.at)} · ${esc(ST.city||'موقع المسجد')}</div><div class="mu-source">${prayerSourceLabel(next.source)}</div>${next.kind==='iqama'?`<button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="markMu('${next.prayer}-adhan',true)">${log[next.prayer+'-adhan']?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> تم تسجيل الأذان':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L20 7"/></svg> سجّل أنني أذّنت'}</button>`:''}</section>`:'<section class="mu-hero"><h2>مرحباً بمؤذن المسجد</h2><p class="mu-meta">حدّد موقع المسجد ثم اضبط فواصل الإقامة.</p><button class="btn btn-main" style="margin-top:15px" onclick="MihrabScene.settings(\'prayer\')">ابدأ بضبط المسجد</button></section>';
+ document.getElementById('homeContent').innerHTML=`<div class="mu-top"><h1>${esc(ST.mosqueName||'يومك في المسجد')}</h1><span class="mu-chip">المؤذن</span></div><div class="mu-home-grid"><div>${hero}<section class="mu-panel"><h3>صلوات اليوم <span style="float:left;font-size:.85rem;color:var(--text2)"><bdi dir="ltr">${done} / 5</bdi> أذانات مسجلة</span></h3>${muTable(R.civil(),true)}</section></div><div><section class="mu-panel"><h3>الاستعداد للصلاة</h3>${[['ready','تجهيز المصلى وفتح المسجد'],['audio','التأكد من الميكروفون والصوت'],['clean','تفقد الإنارة ونظافة المكان']].map(([k,label])=>`<label class="mu-task"><input type="checkbox" ${log[k]?'checked':''} onchange="markMu('${k}',this.checked)"><span>${label}</span></label>`).join('')}<p class="mu-source">قائمة شخصية تتجدد كل يوم. التسجيل هنا لا يشغّل الأذان.</p></section><section class="mu-panel"><h3>تنبيهات الصلاة</h3><p class="mu-meta">${ST.notifications.enabled?'تنبيه الأذان'+(ST.notifications.before?'، وتذكير قبله بـ '+ST.notifications.lead+' دقائق.':'.'):'فعّل تنبيه الأذان والتذكير قبله من الإعدادات.'}</p><p class="mu-source">${notificationStatus()}</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="MihrabScene.settings('alerts')">ضبط التنبيهات</button></section>${ST.mosqueNotes?`<section class="mu-panel"><h3>ملاحظات المسجد</h3><p style="white-space:pre-wrap">${esc(ST.mosqueNotes)}</p></section>`:''}</div></div>`;
 }
 function renderMuezzinTimes(){
  const day=R.shift(R.civil(),muDay);
- document.getElementById('calContent').innerHTML=`<div class="mu-top"><h1>مواقيت المسجد</h1><span class="mu-chip">${esc(ST.city||'الموقع غير محدد')}</span></div><div class="mu-days">${Array.from({length:7},(_,i)=>{const d=R.shift(R.civil(),i),date=new Date(R.start(d)+43200000);return `<button class="mu-day ${muDay===i?'active':''}" onclick="muDay=${i};renderMuezzinTimes()">${i===0?'اليوم':date.toLocaleDateString('ar-SA',{weekday:'short',timeZone:'Asia/Riyadh'})}<span>${d.d} / ${d.m}</span></button>`;}).join('')}</div><section class="mu-panel">${muTable(day,muDay===0)}</section><div class="mu-hint">فواصل الإقامة قابلة للتعديل لكل صلاة. مواقيت الأيام القادمة تُحسب محلياً إلى أن تُحدَّث مواقيت يومها.</div><button class="btn btn-ghost" onclick="goto('settings')">⏱ تعديل فواصل الإقامة</button>`;
+ const host=document.getElementById('calContent');
+ const active=host.contains(document.activeElement)?document.activeElement:null;
+ const tracked=active?.matches('.mu-check')?[...host.querySelectorAll('.mu-check')].indexOf(active):-1;
+ const current=R.civil();
+ const buttons=Array.from({length:7},(_,i)=>{
+  const d=R.shift(current,i),weekDay=new Date(R.start(d)+43200000).getUTCDay();
+  return `<button type="button" class="mu-day ${muDay===i?'active':''}" aria-pressed="${muDay===i}"
+   ${i===0?'aria-current="date"':''} aria-label="${DAYS[weekDay]} ${d.d} / ${d.m}"
+   onclick="muDay=${i};renderMuezzinTimes()">${i===0?'اليوم':dayLabels[weekDay]}<span>${d.d}</span></button>`
+ }).join('');
+ const date=new Date(R.start(day)+43200000).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Riyadh'});
+ host.innerHTML=`<div class="mu-top"><h1>مواقيت المسجد</h1><span class="mu-chip">${esc(ST.city||'الموقع غير محدد')}</span></div>
+  <div class="mu-days" role="group" aria-label="أيام الأسبوع">${buttons}</div>
+  <div class="mu-date-line"><h2 aria-live="polite">${date}</h2>
+   <button type="button" data-pref="iqama" onclick="MihrabScene.settings('iqama')">ضبط الإقامة</button></div>
+  <section class="mu-panel">${muTable(day,muDay===0)}</section>
+  <p class="mu-hint">فواصل الإقامة قابلة للتعديل لكل صلاة. مواقيت الأيام القادمة تُحسب محليًا إلى أن تُحدَّث مواقيت يومها.</p>`;
+ if(active?.matches('.mu-day'))host.querySelector('.mu-day.active')?.focus({preventScroll:true});
+ if(tracked>=0)host.querySelectorAll('.mu-check')[tracked]?.focus({preventScroll:true});
 }
 // One exception per prayer and Riyadh date. Preview and submit both use the live adhan.
 const IqamaDay=(()=>{
@@ -3049,7 +3238,7 @@ const IqamaDay=(()=>{
   }
   day.onchange=pr.onchange=()=>update(true);delay.oninput=()=>update();
   form.onsubmit=e=>{e.preventDefault();commit(false)};
-  remove.onclick=()=>commit(true);
+  remove.onclick=()=>{if(confirm('إزالة تعديل هذا اليوم والعودة إلى الفاصل المعتاد؟'))commit(true)};
   form.querySelector('#iqCancel').onclick=()=>dialog.close();
   dialog.onclose=()=>{
    dialog.remove();
@@ -3068,10 +3257,6 @@ function notificationStatus(){
  return pushInfo.status==='active'?'إشعارات الخلفية مفعلة؛ تحتاج اتصالاً بالإنترنت وقد تتأخر بحسب الجهاز.':pushInfo.status==='sync-error'?'تعذّرت مزامنة إشعارات الخلفية؛ الإعدادات الجديدة تعمل أثناء فتح التطبيق.':'التنبيهات تعمل أثناء فتح التطبيق. تنبيهات التطبيق المغلق لم تُفعّل بعد.';
 }
 function notificationSettingsHTML(){const n=ST.notifications;return `<div class="ss"><div class="ss-title">إشعارات الأذان والتذكير</div><section class="mu-panel"><p class="mu-meta" id="notificationStatus">${notificationStatus()}</p><div class="mu-hint">${pushInfo.apiBase?'تفعيل إشعارات الخلفية يحفظ إحداثيات المسجد وإعدادات التنبيه في خدمة محراب لحساب المواعيد. لا تُرسل قوائم السور أو ملاحظاتك.':'أثناء فتح التطبيق تصلك التنبيهات على هذا الجهاز. وصولها والتطبيق مغلق يحتاج تفعيل خدمة إشعارات الخلفية.'}<br>على آيفون: أضف محراب إلى الشاشة الرئيسية وافتحه منها قبل التفعيل.</div>${pushInfo.apiBase&&n.enabled&&pushInfo.status!=='active'?'<button class="btn btn-ghost btn-sm" onclick="activateBackgroundAlerts()">تفعيل إشعارات الخلفية / إعادة المحاولة</button>':''}<div class="mu-options"><button class="btn btn-main btn-sm" onclick="togglePrayerNotifications()">${n.enabled?'إيقاف التنبيهات':'تفعيل التنبيهات'}</button><button class="btn btn-ghost btn-sm" onclick="testPrayerNotification()">تجربة الإشعار</button></div><label class="mu-switch-row"><span>إشعار عند الأذان</span><input type="checkbox" ${n.atAdhan?'checked':''} onchange="setNotificationOption('atAdhan',this.checked)"></label><label class="mu-switch-row"><span>تذكير قبل الأذان</span><input type="checkbox" ${n.before?'checked':''} onchange="setNotificationOption('before',this.checked)"></label><div class="mu-switch-row"><label for="leadMinutes">التذكير قبل الأذان (دقائق)</label><input class="mu-input" id="leadMinutes" type="number" min="1" max="60" value="${n.lead}" onchange="setNotificationOption('lead',this.value)"></div><div class="mu-options">${[5,10,15].map(m=>`<button class="btn btn-ghost btn-sm" onclick="setNotificationOption('lead',${m});renderSettings()">${m} دقائق</button>`).join('')}</div><label class="mu-switch-row"><span>تنبيه الإقامة بحسب فاصل مسجدك</span><input type="checkbox" ${n.iqama?'checked':''} onchange="setNotificationOption('iqama',this.checked)"></label><div class="mu-options">${PORDER.map(p=>`<label><input type="checkbox" ${n.prayers[p]?'checked':''} onchange="setPrayerAlert('${p}',this.checked)">${PL[p]}</label>`).join('')}</div><p class="mu-source">إشعارات الخلفية تستخدم صوت الجهاز.</p>${prayerSoundSettingsHTML()}</section></div>`;}
-function sharedRoleSettingsHTML(){return `<div class="ss"><div class="ss-title">تجربتك في محراب</div><div class="sr"><div><div class="sr-l">${ST.role==='muezzin'?'وضع المؤذن':'وضع الإمام'}</div><div class="sr-s">يمكنك التبديل مع الاحتفاظ بجدول القراءة وإعداداتك.</div></div><button class="btn btn-ghost btn-sm" onclick="showRolePicker()">تغيير الدور</button></div>${MihrabUI.settings()}</div>${notificationSettingsHTML()}<div class="ss"><div class="ss-title">فواصل الإقامة بعد الأذان</div><section class="mu-panel">${PORDER.map(p=>`<div class="mu-switch-row"><label for="iq-${p}">${PL[p]} <span class="sr-s">دقيقة</span></label><input id="iq-${p}" class="mu-input" type="number" min="0" max="90" value="${ST.iqamaMinutes[p]}" onchange="changeIqama('${p}',this.value)"></div>`).join('')}<p class="mu-source">هذه فواصل أولية قابلة للتعديل وليست موعداً رسمياً. الجمعة مستثناة من الإقامة التلقائية.</p><div id="iqDates">${IqamaDay.html()}</div></section></div>`;}
-function renderMuezzinSettings(){
- document.getElementById('settingsContent').innerHTML=`<div class="stitle"><h2>إعدادات المؤذن</h2></div>${sharedRoleSettingsHTML()}<div class="ss"><div class="ss-title">المسجد والمواقيت</div><section class="mu-panel"><label for="mosqueName">اسم المسجد (اختياري)</label><input id="mosqueName" class="sbox2" maxlength="80" value="${escAttr(ST.mosqueName)}" onchange="ST.mosqueName=this.value.slice(0,80);save()"><p class="mu-meta">${esc(ST.city||'لم يحدد الموقع')}</p><div class="mu-options"><button class="btn btn-main btn-sm" onclick="requestGeolocation()"> تحديد موقع المسجد</button><button class="btn btn-ghost btn-sm" onclick="openTimeAdj()">تصحيح وقت الأذان</button></div><select class="city-inp" style="width:100%" id="cSet" onchange="if(this.value)fetchByCity(this.value)">${getCityOpts(ST.city)}</select><p class="mu-source">${prayerSourceLabel()} · احفظ الموقع مرة لتعمل المواقيت دون إنترنت.</p></section></div><section class="mu-panel"><h3>ملاحظات المسجد</h3><textarea class="mu-notes" maxlength="1000" placeholder="مثلاً: موعد فتح المسجد أو تذكير خاص بالتجهيز" onchange="ST.mosqueNotes=this.value.slice(0,1000);save()">${esc(ST.mosqueNotes)}</textarea><p class="mu-source">محفوظة على جهازك فقط.</p></section><section class="mu-panel"><h3>النسخ الاحتياطي</h3><div class="mu-options"><button class="btn btn-ghost" onclick="exportData()">تصدير البيانات</button><button class="btn btn-ghost" onclick="importData()">معاينة الاستعادة</button></div></section>`;
-}
 function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function setNotificationOption(k,v){if(!['atAdhan','before','lead','iqama'].includes(k))return;ST.notifications[k]=k==='lead'?R.bounded(v,1,60,10):!!v;save();const e=document.getElementById('leadMinutes');if(e)e.value=ST.notifications.lead;queueReminderSync();}
 function setPrayerAlert(p,v){if(!PORDER.includes(p))return;ST.notifications.prayers[p]=!!v;save();queueReminderSync();}
@@ -3155,7 +3340,7 @@ async function importPrayerSound(input){
  try{await validatePrayerAudio(file);const name=file.name.slice(0,120);await MihrabNotify.set('prayerSound',{blob:file,name,enabled:true});attachPrayerSound(file,name,true);renderSettings();toast('حُفظ المقطع. اضغط «تجربة الصوت وتفعيله» للسماح بتشغيله.',5000);}catch(e){toast(e.message||'تعذّر حفظ المقطع الصوتي.',5000);}
 }
 async function togglePrayerSound(enabled){prayerSound.enabled=!!enabled&&!!prayerSound.blob;if(!enabled)stopPrayerSound();try{await MihrabNotify.set('prayerSound',prayerSound.blob?{blob:prayerSound.blob,name:prayerSound.name,enabled:prayerSound.enabled}:null);}catch(e){toast('تعذّر حفظ إعداد الصوت.');}updatePrayerSoundStatus();}
-async function removePrayerSound(){try{await MihrabNotify.set('prayerSound',null);attachPrayerSound(null,'',false);renderSettings();}catch(e){toast('تعذّر حذف المقطع.');}}
+async function removePrayerSound(){if(!confirm("إزالة صوت التنبيه المخصّص من هذا الجهاز؟"))return;try{await MihrabNotify.set('prayerSound',null);attachPrayerSound(null,'',false);renderSettings();}catch(e){toast('تعذّر حذف المقطع.');}}
 async function previewPrayerSound(){
  if(!prayerSound.player)return;
  try{prayerSound.player.currentTime=0;await prayerSound.player.play();prayerSound.armed=true;await togglePrayerSound(true);updatePrayerSoundStatus();}catch(e){prayerSound.armed=false;updatePrayerSoundStatus();toast('تعذّر تشغيل الصوت. تحقق من الملف وإعدادات الصوت ثم جرّب مرة أخرى.',5000);}
@@ -3193,7 +3378,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 // Always-visible settings and navigation icons.
 (()=>{
- const original=renderSettings;
  const originalRole=applyRoleUI;
  applyRoleUI=function(){
   originalRole();
@@ -3208,21 +3392,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.bottom-nav .ni-icon').forEach((el,i)=>el.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>');
  };
 
- renderSettings=function(){
-  original();const container=document.getElementById('settingsContent'),mu=ST.role==='muezzin';
-  const groups={readings:{title:'السور والقراءات',description:'قوائم كل صلاة ومقاطع الآيات وقراءة فجر الجمعة.',nodes:[]},prayer:{title:'المسجد والمواقيت',description:'موقع المسجد ومواقيت الأذان وفواصل الإقامة.',nodes:[]},alerts:{title:'التنبيهات',description:'اختر متى يذكّرك محراب بالصلاة.',nodes:[]},personal:{title:'تجربتك وبياناتك',description:'الدور والملاحظات والنسخ الاحتياطي.',nodes:[]}};
-  for(const section of [...container.children]){
-   if(!section.matches('.ss,.mu-panel'))continue;
-   const title=section.querySelector('.ss-title,h3')?.textContent.trim();if(!title)continue;
-   const area=/خطة رمضان|القراءة دون إنترنت|خصائص فقهية|قوائم السور|إضافة مقاطع/.test(title)?'readings':/مواقيت|الإقامة/.test(title)?'prayer':/إشعارات/.test(title)?'alerts':'personal';groups[area].nodes.push(section);
-  }
-  container.replaceChildren();
-  const header=document.createElement('div');header.className='settings-hero';header.innerHTML=`<div><span class="mu-chip">${mu?'المؤذن':'الإمام'}</span><h1>إعدادات محراب</h1><p>كل خياراتك أمامك، ويمكنك تعديلها في أي وقت.</p></div><button class="btn btn-ghost" onclick="beginSetup(true)">${mu?'إعادة إعداد المسجد':'إعداد القراءات'}</button>`;container.append(header);
-  const order=mu?['prayer','alerts','personal']:['readings','prayer','alerts','personal'];
-  const nav=document.createElement('nav');nav.className='settings-shortcuts';nav.setAttribute('aria-label','أقسام الإعدادات');nav.innerHTML=order.filter(k=>groups[k].nodes.length).map(k=>`<a href="#settings-${k}">${groups[k].title}</a>`).join('');container.append(nav);
-  const sections=document.createElement('div');sections.className='settings-sections';container.append(sections);
-  for(const area of order){const group=groups[area];if(!group.nodes.length)continue;const section=document.createElement('section');section.className='settings-section';section.dataset.area=area;section.id='settings-'+area;section.setAttribute('aria-labelledby','settings-title-'+area);section.innerHTML=`<div class="settings-section-head"><h2 id="settings-title-${area}">${group.title}</h2><p>${group.description}</p></div>`;const fields=document.createElement("div");fields.className="settings-section-fields";fields.append(...group.nodes);section.append(fields);sections.append(section);}
- };
 
 })();
 
@@ -3296,7 +3465,7 @@ const MihrabMotion=(()=>{
   if(focused&&!focused.isConnected&&focusAction){const replacement=[...document.querySelectorAll('button[onclick]')].find(b=>shown(b)&&b.getAttribute('onclick')===focusAction);replacement?.focus({preventScroll:true});}
   if(recent()){
    if(kind==='goto'&&oldPage!==curPage&&curPage!=='quran'){
-    const tabs=['home','cal','quran','settings'];
+    const tabs=['home','cal','quran','adhkar','settings'];
     const offset=Math.sign(tabs.indexOf(oldPage)-tabs.indexOf(curPage))*12;
     const dest=document.getElementById('pg-'+curPage);
     const content=dest.querySelector('.pc');
@@ -3518,10 +3687,7 @@ const icon=n=>`<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="${
   }
   bindArch()
  }
- function settings(area){
-  goto('settings');
-  requestAnimationFrame(()=>document.getElementById('settings-'+area)?.scrollIntoView({behavior:noMotion()?'auto':'smooth',block:'start'}))
- }
+ function settings(area){SettingsHub.open(area)}
  function renderReading(next){
   const model=focusReadings(next,true);choices=model.choices;
   const selected=model.selected;
@@ -3583,8 +3749,52 @@ const icon=n=>`<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="${
   tickDigits.forEach((s,i)=>{if(s.textContent!==value[i])s.textContent=value[i]})
  }
  function muDetails(next){
- const log=logToday(),done=PORDER.filter(p=>log[p+'-adhan']).length;
-  $('#muDetails').innerHTML=`<div class="mu-top"><h1>${esc(ST.mosqueName||'يومك في المسجد')}</h1><span class="mu-chip">المؤذن</span></div><div class="mu-home-grid"><div><section class="mu-panel"><h3>صلوات اليوم <span style="float:left;font-size:.85rem;color:var(--text2)"><bdi dir="ltr">${done} / 5</bdi> أذانات مسجلة</span></h3>${muTable(R.civil(),true)}</section></div><div><section class="mu-panel"><h3>الاستعداد للصلاة</h3>${[['ready','تجهيز المصلى وفتح المسجد'],['audio','التأكد من الميكروفون والصوت'],['clean','تفقد الإنارة ونظافة المكان']].map(([k,label])=>`<label class="mu-task"><input type="checkbox" ${log[k]?'checked':''} onchange="markMu('${k}',this.checked)"><span>${label}</span></label>`).join('')}<p class="mu-source">قائمة شخصية تتجدد كل يوم. التسجيل هنا لا يشغّل الأذان.</p></section><section class="mu-panel"><h3>تنبيهات الصلاة</h3><p class="mu-meta">${ST.notifications.enabled?'تنبيه الأذان'+(ST.notifications.before?'، وتذكير قبله بـ '+ST.notifications.lead+' دقائق.':'.'):'فعّل تنبيه الأذان والتذكير قبله من الإعدادات.'}</p><p class="mu-source">${notificationStatus()}</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="goto('settings')">ضبط التنبيهات</button></section>${ST.mosqueNotes?`<section class="mu-panel"><h3>ملاحظات المسجد</h3><p style="white-space:pre-wrap">${esc(ST.mosqueNotes)}</p></section>`:''}</div></div>`;
+  const day=R.civil(),log=logToday(),done=PORDER.filter(p=>log[p+'-adhan']).length;
+  const n=R.settings(ST.notifications);
+  const minutes=m=>m===1?'دقيقة':m===2?'دقيقتان':m+' '+(m>2&&m<11?'دقائق':'دقيقة');
+  // The time engine already resolved today's override and any midnight crossing.
+  const gap=!next?'حدّد الموقع':next.iqama==null?'يحدّدها المسجد':minutes((next.iqama-next.adhan)/60000);
+  const source=!next?'':next.source==='local'?'توقيت محلي تقديري':'تقويم أم القرى';
+  const notificationSummary=()=>{
+   const inactive=SettingsHub.alertState(n);
+   if(inactive)return inactive;
+   if(!next)return 'بانتظار المواقيت';
+   if(!n.prayers[next.prayer])return 'معطّلة لهذه الصلاة';
+   if(next.kind==='iqama')return n.iqama?'عند الإقامة':'لا تنبيه للإقامة';
+   if(n.before)return 'قبل الأذان بـ '+n.lead+' د';
+   if(n.atAdhan)return 'عند الأذان';
+   return n.iqama&&next.iqama!==null?'عند الإقامة':'لا تنبيه لهذه الصلاة';
+  };
+  const shortcut=(area,symbol,label,value)=>`<button type="button" data-pref="${area}" onclick="MihrabScene.settings('${area}')">
+    <span>${icon(symbol)}${label}</span><strong>${esc(value)}</strong>${icon('left')}</button>`;
+  const tasks=[['ready','تجهيز المصلى وفتح المسجد'],['audio','التأكد من الميكروفون والصوت'],['clean','تفقد الإنارة ونظافة المكان']];
+  const host=$('#muDetails');
+  const controls=()=>Array.from(host.querySelectorAll('.mu-check,.mu-task input'));
+  const focused=controls().indexOf(document.activeElement);
+  host.innerHTML=`<div class="mu-top">
+    <div><h1>${esc(ST.mosqueName||'يومك في المسجد')}</h1>
+     <p>${next?esc(next.label)+(next.day===R.key(R.shift(day,1))?' غدًا':'')+' · '+source:'لم تتوفر مواقيت المسجد'}</p></div>
+    <button type="button" class="mu-profile" data-pref="profile" aria-label="المؤذن، إعدادات المسجد والدور" onclick="MihrabScene.settings('profile')">المؤذن ${icon('edit')}</button>
+   </div>
+   <div class="mu-quick" role="group" aria-label="ضبط الصلاة القادمة">
+    ${shortcut(next?'iqama':'prayer','time',next?.overridden?'فاصل مؤقت':'فاصل الإقامة',gap)}
+    ${shortcut('alerts','bell','تنبيهات الصلاة',notificationSummary())}
+   </div>
+   <div class="mu-home-grid">
+    <section class="mu-panel mu-register">
+     <h3>صلوات اليوم <span><bdi dir="ltr">${done} / ${PORDER.length}</bdi> أذانات مسجّلة</span></h3>
+     ${muTable(day,true)}
+    </section>
+    <div class="mu-aside">
+     <section class="mu-panel"><h3>الاستعداد للصلاة</h3>
+      ${tasks.map(([k,label])=>`<label class="mu-task"><input type="checkbox" ${log[k]?'checked':''} onchange="markMu('${k}',this.checked)"><span>${label}</span></label>`).join('')}
+      <p class="mu-source">قائمة شخصية تتجدد كل يوم. التسجيل هنا لا يشغّل الأذان.</p>
+     </section>
+     <p class="mu-delivery">${icon('bell')}<span>${esc(notificationStatus())}</span></p>
+     ${ST.mosqueNotes?`<section class="mu-panel mu-notes-panel"><h3>ملاحظات المسجد</h3><p>${esc(ST.mosqueNotes)}</p></section>`:''}
+    </div>
+   </div>`;
+  if(focused>=0)controls()[focused]?.focus({preventScroll:true});
  }
  function render(){
   const mu=ST.role==='muezzin';
